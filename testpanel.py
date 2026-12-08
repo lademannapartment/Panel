@@ -976,8 +976,36 @@ def show_panel():
             if "cal_ym" not in st.session_state:
                 st.session_state["cal_ym"] = today_ym if today_ym in CAL_MONTHS else CAL_MONTHS[0]
             current = CAL_MONTHS.index(st.session_state["cal_ym"])
-            prev_col, pick_col, next_col = st.columns([1, 4, 1])
-            prev_col.button("◀", key="cal_prev", use_container_width=True,
+            st.markdown(
+                """
+<style>
+div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) {
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 0.4rem;
+}
+div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) > div[data-testid="stColumn"] {
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) > div[data-testid="stColumn"]:nth-child(2) {
+    flex: 2 1 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+</style>
+                """,
+                unsafe_allow_html=True,
+            )
+            prev_label = (f"← {MONTHS_PL[CAL_MONTHS[current - 1][1] - 1]}"
+                          if current > 0 else " ")
+            next_label = (f"{MONTHS_PL[CAL_MONTHS[current + 1][1] - 1]} →"
+                          if current < len(CAL_MONTHS) - 1 else " ")
+            prev_col, pick_col, next_col = st.columns([1, 2, 1])
+            prev_col.button(prev_label, key="cal_prev", use_container_width=True,
                             disabled=current == 0, on_click=shift_cal_month, args=(-1,))
             pick_col.selectbox(
                 "Miesiąc",
@@ -986,7 +1014,7 @@ def show_panel():
                 label_visibility="collapsed",
                 format_func=lambda ym: f"{MONTHS_PL[ym[1] - 1]} {ym[0]}",
             )
-            next_col.button("▶", key="cal_next", use_container_width=True,
+            next_col.button(next_label, key="cal_next", use_container_width=True,
                             disabled=current == len(CAL_MONTHS) - 1,
                             on_click=shift_cal_month, args=(1,))
             cal_year, month = st.session_state["cal_ym"]
