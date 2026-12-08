@@ -202,6 +202,18 @@ OLD_SHEETS = {
 }
 OLD_YEARS = (2025, 2026)
 
+# Dodatkowe źródło historii dla wybranych apartamentów (np. Sucha) — inny arkusz,
+# dane do podanej daty (od niej odpowiada główny arkusz / kalendarz).
+# Klucz = nazwa apartamentu z [owners.*].units w secrets.
+EXTRA_HISTORY = {
+    "Bloom Apartment with Sauna & Gym, 5 Min to Baltic Sea & Polsat Plus Arena": {
+        "spreadsheet_id": "17mwbPQX-CGEMTNmDXBs00ICznqtx9Jp-aDP36kGFSSY",
+        "sheet": "Doby 2026",
+        "title": "Sucha 37a/103 Bloom Apartment",
+        "until": datetime.date(2026, 10, 1),
+    },
+}
+
 # Календарь: октябрь–декабрь 2026, затем весь 2027 (дни 2026 берутся из листа «Doby»).
 CAL_START = datetime.date(2026, 10, 1)
 CAL_MONTHS = [(2026, 10), (2026, 11), (2026, 12)] + [(YEAR, m) for m in range(1, 13)]
@@ -217,6 +229,15 @@ def load_grid():
     client = gspread.authorize(creds)
     worksheet = client.open_by_key(SPREADSHEET_ID).worksheet(SHEET_NAME)
     return worksheet.get_all_values(), datetime.datetime.now()
+
+
+@st.cache_data(ttl=3600)
+def load_extra_sheet(spreadsheet_id, sheet_name):
+    creds_dict = json.loads(st.secrets["GOOGLE_CREDENTIALS_JSON"])
+    creds = Credentials.from_service_account_info(
+        creds_dict, scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
+    client = gspread.authorize(creds)
+    return client.open_by_key(spreadsheet_id).worksheet(sheet_name).get_all_values()
 
 
 @st.cache_data(ttl=3600)
@@ -361,9 +382,9 @@ def day_kind(portal, price):
     return "free"
 
 
-def load_history(grid, c, start):
-    """Dni z arkusza Doby od daty start do końca roku przed YEAR (np. od 01.11.2026)."""
-    end = datetime.date(YEAR, 1, 1)
+def load_history(grid, c, start, end=None):
+    """Dni z arkusza Doby od daty start do end (domyślnie do końca roku przed YEAR)."""
+    end = end or datetime.date(YEAR, 1, 1)
     days = []
     for r in range(DATA_START_ROW - 1, len(grid)):
         day = parse_day(cell(grid, r, c + OFF_DATE))
@@ -921,8 +942,17 @@ def show_panel():
             st.error(f"Nie znaleziono apartamentu «{short_title(sheet_name)}» w arkuszu Doby.")
             return
         info, days = load_unit(grid, c, short_title(sheet_name))
-        hist_days = (load_history(grid, c, history_from)
-                     if history_from else [])
+        extra = EXTRA_HISTORY.get(sheet_name)
+        if history_from and extra:
+            hgrid = load_extra_sheet(extra["spreadsheet_id"], extra["sheet"])
+            hc = find_block_start(hgrid, extra["title"])
+            if hc is None:
+                st.error(f"Nie znaleziono apartamentu «{extra['title']}» w arkuszu historii.")
+                return
+            hist_days = load_history(hgrid, hc, history_from, extra["until"])
+        else:
+            hist_days = (load_history(grid, c, history_from)
+                         if history_from else [])
         cal_days = load_history(grid, c, CAL_START)
         units_data.append({"info": info, "days": days, "stays": build_stays(days),
                            "hist_days": hist_days, "cal_days": cal_days})
