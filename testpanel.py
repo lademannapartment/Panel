@@ -202,6 +202,10 @@ OLD_SHEETS = {
 }
 OLD_YEARS = (2025, 2026)
 
+# Календарь: ноябрь и декабрь 2026, затем весь 2027 (дни 2026 берутся из листа «Doby»).
+CAL_START = datetime.date(2026, 11, 1)
+CAL_MONTHS = [(2026, 11), (2026, 12)] + [(YEAR, m) for m in range(1, 13)]
+
 
 # ===== Загрузка данных =====
 @st.cache_data(ttl=300)
@@ -469,6 +473,30 @@ def monthly_summary(selected, days):
     return result
 
 
+def calendar_metrics(units, year, month):
+    """Итоги месяца по дням (для месяцев, где нет строки SUMA в листе: 2026)."""
+    owner = nights = 0
+    revenue = 0.0
+    bookings = 0
+    for u in units:
+        month_days = [d for d in u["cal_days"] + u["days"]
+                      if d["date"].year == year and d["date"].month == month]
+        owner += sum(1 for d in month_days if d["kind"] == "owner")
+        booked = [d for d in month_days if d["kind"] == "booked"]
+        nights += len(booked)
+        revenue += sum(d["price"] for d in booked)
+        all_days = sorted(u["cal_days"] + u["days"], key=lambda d: d["date"])
+        bookings += sum(1 for s in build_stays(all_days)
+                        if s["first"].year == year and s["first"].month == month)
+    available = calendar.monthrange(year, month)[1] * len(units) - owner
+    return {
+        "suma": revenue,
+        "avg": revenue / nights if nights else 0.0,
+        "ob": round(100 * nights / available, 2) if available else 0.0,
+        "bookings": bookings,
+    }
+
+
 def monthly_stats(days):
     stats = {m: {"nights": 0, "revenue": 0.0, "owner": 0} for m in range(1, 13)}
     for d in days:
@@ -497,9 +525,9 @@ def aggregate_by_date(days):
     return agg
 
 
-def render_calendar(days, month):
+def render_calendar(days, year, month):
     agg = aggregate_by_date(days)
-    first_weekday, n_days = calendar.monthrange(YEAR, month)
+    first_weekday, n_days = calendar.monthrange(year, month)
     today = datetime.date.today()
 
     cells = [f'<div class="cal-head">{w}</div>' for w in WEEKDAYS_PL]
@@ -507,7 +535,7 @@ def render_calendar(days, month):
     booked_nights, slots = 0, 0
 
     for day in range(1, n_days + 1):
-        date = datetime.date(YEAR, month, day)
+        date = datetime.date(year, month, day)
         a = agg.get(date)
         label, tip, price_lbl = "", "", ""
         if a:
@@ -567,7 +595,7 @@ def render_calendar(days, month):
         f'<span><i class="cal-dot" style="background:{c}"></i>{t}</span>' for c, t in legend
     )
     st.markdown(f'<div class="cal-legend">{items}</div>', unsafe_allow_html=True)
-    st.caption(f"{MONTHS_PL[month - 1]}: zajęte noce {booked_nights} z {slots}.")
+    st.caption(f"{MONTHS_PL[month - 1]} {year}: zajęte noce {booked_nights} z {slots}.")
 
 
 # ===== Статистика =====
@@ -852,8 +880,9 @@ def show_panel():
         info, days = load_unit(grid, c, short_title(sheet_name))
         hist_days = (load_history(grid, c, history_from)
                      if history_from else [])
+        cal_days = load_history(grid, c, CAL_START)
         units_data.append({"info": info, "days": days, "stays": build_stays(days),
-                           "hist_days": hist_days})
+                           "hist_days": hist_days, "cal_days": cal_days})
 
     options = [u["info"]["title"] for u in units_data]
     if len(options) > 1:
@@ -885,7 +914,7 @@ def show_panel():
     month = None  # wybrany miesiąc z kalendarza; w trybie Razem brak podświetlenia
     labels = []
     if show_calendar:
-        labels.append(f"🗓️ Kalendarz {YEAR}")
+        labels.append(f"🗓️ Kalendarz {CAL_MONTHS[0][0]}–{YEAR}")
     labels += [f"📅 Przychód najem brutto {YEAR}", f"📈 Statystyka {YEAR}"]
     if has_old:
         labels.append(f"🕰️ Historia {OLD_YEARS[0]}–{OLD_YEARS[-1]}")
@@ -900,21 +929,26 @@ def show_panel():
 
     if show_calendar:
         with tab_cal:
-            month = st.selectbox(
+            today_ym = (datetime.date.today().year, datetime.date.today().month)
+            year_month = st.selectbox(
                 "Miesiąc",
-                options=list(range(1, 13)),
-                index=datetime.date.today().month - 1 if datetime.date.today().year == YEAR else 0,
-                format_func=lambda m: f"{MONTHS_PL[m - 1]} {YEAR}",
+                options=CAL_MONTHS,
+                index=CAL_MONTHS.index(today_ym) if today_ym in CAL_MONTHS else 0,
+                format_func=lambda ym: f"{MONTHS_PL[ym[1] - 1]} {ym[0]}",
             )
-            summary = monthly_summary(selected, days)
-            m_sum = summary[month]
+            cal_year, month = year_month
+            if cal_year == YEAR:
+                m_sum = monthly_summary(selected, days)[month]
+            else:
+                m_sum = calendar_metrics(selected, cal_year, month)
             k1, k2 = st.columns(2)
-            k1.metric(f"Dochód — {MONTHS_PL[month - 1]}", fmt_money(m_sum["suma"]))
+            k1.metric(f"Dochód — {MONTHS_PL[month - 1]} {cal_year}", fmt_money(m_sum["suma"]))
             k2.metric("Rezerwacje", m_sum["bookings"])
             k3, k4 = st.columns(2)
             k3.metric("Obłożenie", f"{m_sum['ob']:.2f}%")
             k4.metric("Średnia cena za noc", fmt_money(m_sum["avg"]) if m_sum["suma"] else "—")
-            render_calendar(days, month)
+            cal_days = [d for u in selected for d in u["cal_days"] + u["days"]]
+            render_calendar(cal_days, cal_year, month)
 
     with tab_month:
         summary = monthly_summary(selected, days)
