@@ -210,12 +210,13 @@ CAL_MONTHS = [(2026, 10), (2026, 11), (2026, 12)] + [(YEAR, m) for m in range(1,
 # ===== Загрузка данных =====
 @st.cache_data(ttl=300)
 def load_grid():
+    """Zwraca (dane arkusza, moment pobrania). Moment pokazujemy na ekranie."""
     creds_dict = json.loads(st.secrets["GOOGLE_CREDENTIALS_JSON"])
     creds = Credentials.from_service_account_info(
         creds_dict, scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
     client = gspread.authorize(creds)
     worksheet = client.open_by_key(SPREADSHEET_ID).worksheet(SHEET_NAME)
-    return worksheet.get_all_values()
+    return worksheet.get_all_values(), datetime.datetime.now()
 
 
 @st.cache_data(ttl=3600)
@@ -473,6 +474,12 @@ def monthly_summary(selected, days):
     return result
 
 
+def shift_cal_month(delta):
+    """Przesuwa wybrany miesiąc kalendarza o delta (-1 wstecz, +1 do przodu)."""
+    index = CAL_MONTHS.index(st.session_state["cal_ym"]) + delta
+    st.session_state["cal_ym"] = CAL_MONTHS[max(0, min(index, len(CAL_MONTHS) - 1))]
+
+
 def calendar_metrics(units, year, month):
     """Итоги месяца по дням (для месяцев, где нет строки SUMA в листе: 2026)."""
     owner = nights = 0
@@ -630,6 +637,7 @@ def render_calendar(days, year, month):
         f'<span><i class="cal-dot" style="background:{c}"></i>{t}</span>' for c, t in legend
     )
     st.markdown(f'<div class="cal-legend">{items}</div>', unsafe_allow_html=True)
+    st.caption("Wolne — dzień bez wpisu w tabeli, czyli wolny do rezerwacji.")
     st.caption(f"{MONTHS_PL[month - 1]} {year}: zajęte noce {booked_nights} z {slots}.")
 
 
@@ -903,7 +911,7 @@ def show_panel():
         st.rerun()
 
     with st.spinner("Pobieranie danych..."):
-        grid = load_grid()
+        grid, fetched_at = load_grid()
 
     history_from = st.session_state.get("owner_history_from")
     units_data = []
@@ -930,7 +938,8 @@ def show_panel():
     stays = [s for u in selected for s in u["stays"]]
 
     st.title(f"📊 {choice}")
-    st.caption(f"Rezerwacje {YEAR} (stan na {datetime.date.today().strftime('%d.%m.%Y')})")
+    st.caption(f"Rezerwacje {YEAR} (stan na {datetime.date.today().strftime('%d.%m.%Y')})"
+               f" · Dane z {fetched_at:%H:%M}")
 
     info_table = pd.DataFrame([
         {
@@ -964,17 +973,29 @@ def show_panel():
     if show_calendar:
         with tab_cal:
             today_ym = (datetime.date.today().year, datetime.date.today().month)
-            year_month = st.selectbox(
+            if "cal_ym" not in st.session_state:
+                st.session_state["cal_ym"] = today_ym if today_ym in CAL_MONTHS else CAL_MONTHS[0]
+            current = CAL_MONTHS.index(st.session_state["cal_ym"])
+            prev_col, pick_col, next_col = st.columns([1, 4, 1])
+            prev_col.button("◀", key="cal_prev", use_container_width=True,
+                            disabled=current == 0, on_click=shift_cal_month, args=(-1,))
+            pick_col.selectbox(
                 "Miesiąc",
                 options=CAL_MONTHS,
-                index=CAL_MONTHS.index(today_ym) if today_ym in CAL_MONTHS else 0,
+                key="cal_ym",
+                label_visibility="collapsed",
                 format_func=lambda ym: f"{MONTHS_PL[ym[1] - 1]} {ym[0]}",
             )
-            cal_year, month = year_month
+            next_col.button("▶", key="cal_next", use_container_width=True,
+                            disabled=current == len(CAL_MONTHS) - 1,
+                            on_click=shift_cal_month, args=(1,))
+            cal_year, month = st.session_state["cal_ym"]
             if cal_year == YEAR:
                 m_sum = monthly_summary(selected, days)[month]
             else:
                 m_sum = calendar_metrics(selected, cal_year, month)
+            if not m_sum["bookings"]:
+                st.info("Za ten miesiąc broni nie ma.")
             k1, k2 = st.columns(2)
             k1.metric(f"Dochód — {MONTHS_PL[month - 1]} {cal_year}", fmt_money(m_sum["suma"]))
             k2.metric("Rezerwacje", m_sum["bookings"])
