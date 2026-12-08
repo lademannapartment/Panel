@@ -35,7 +35,7 @@ WEEKDAYS_PL = ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"]
 
 PORTAL_COLORS = {
     "booking": "#2f6fed",
-    "airbnb": "#fc8eac",
+    "blokada": "#fc8eac",  # flamingo — jedna blokada, jak w arkuszu
     "przelew": "#1f9d61",
 }
 OWNER_COLOR = "#8e44ad"
@@ -409,7 +409,7 @@ def average(values):
 
 def portal_group(portal):
     text = portal.lower()
-    for name, key in (("Booking", "booking"), ("Blokada", "airbnb"), ("Przelew", "przelew")):
+    for name, key in (("Booking", "booking"), ("Blokada", "blokada"), ("Przelew", "przelew")):
         if key in text:
             return name
     return "Inny"
