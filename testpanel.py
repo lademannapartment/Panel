@@ -571,6 +571,10 @@ def render_calendar(days, year, month):
 .cal-grid {display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
 .cal-head {text-align:center; font-size:12px; color:#6b7585; font-weight:600; padding-bottom:2px;}
 .cal-cell {border-radius:10px; padding:6px 4px; min-height:72px; font-size:13px;}
+@media (max-width: 640px) {
+  .cal-cell {min-height:52px; padding:4px 2px; border-radius:8px;}
+  .cal-day {font-size:12px;}
+}
 .cal-price {font-size:11px; font-weight:700; margin-top:2px; white-space:nowrap;}
 .cal-day {font-weight:700;}
 .cal-lbl {font-size:10px; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
