@@ -35,7 +35,7 @@ WEEKDAYS_PL = ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"]
 
 PORTAL_COLORS = {
     "booking": "#2f6fed",
-    "airbnb": "#fc8eac",
+    "blokada": "#fc8eac",  # flamingo — jedna blokada, jak w arkuszu
     "przelew": "#1f9d61",
 }
 OWNER_COLOR = "#8e44ad"
@@ -202,9 +202,9 @@ OLD_SHEETS = {
 }
 OLD_YEARS = (2025, 2026)
 
-# Календарь: ноябрь и декабрь 2026, затем весь 2027 (дни 2026 берутся из листа «Doby»).
-CAL_START = datetime.date(2026, 11, 1)
-CAL_MONTHS = [(2026, 11), (2026, 12)] + [(YEAR, m) for m in range(1, 13)]
+# Календарь: октябрь–декабрь 2026, затем весь 2027 (дни 2026 берутся из листа «Doby»).
+CAL_START = datetime.date(2026, 10, 1)
+CAL_MONTHS = [(2026, 10), (2026, 11), (2026, 12)] + [(YEAR, m) for m in range(1, 13)]
 
 
 # ===== Загрузка данных =====
@@ -409,7 +409,7 @@ def average(values):
 
 def portal_group(portal):
     text = portal.lower()
-    for name, key in (("Booking", "booking"), ("Blokada", "airbnb"), ("Przelew", "przelew")):
+    for name, key in (("Booking", "booking"), ("Blokada", "blokada"), ("Przelew", "przelew")):
         if key in text:
             return name
     return "Inny"
@@ -902,7 +902,6 @@ def show_panel():
             "Apartament": u["info"]["title"],
             "Zameldowanie": u["info"]["check_in"] or "—",
             "Wymeldowanie": u["info"]["check_out"] or "—",
-            "Sprzątanie": f"{u['info']['cleaning']} zł" if u["info"]["cleaning"] else "—",
         }
         for u in selected
     ])
