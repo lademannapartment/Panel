@@ -575,7 +575,7 @@ def render_calendar(days, year, month):
 .cal-day {font-weight:700;}
 .cal-lbl {font-size:10px; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .cal-cell.today {outline:2px solid #1c2430; outline-offset:1px;}
-.cal-legend {display:flex; flex-wrap:wrap; gap:12px; font-size:12px; color:#4b5563; margin-top:10px;}
+.cal-legend {display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11px; color:#4b5563; margin-top:8px;}
 .cal-dot {display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px;}
 </style>
 """,
@@ -586,9 +586,9 @@ def render_calendar(days, year, month):
     legend = [
         ("#2f6fed", "Booking"),
         ("#fc8eac", "Blokada"),
-        ("#1f9d61", "Przelew (bezpośrednio)"),
-        (OWNER_COLOR, "Pobyt właściciela"),
-        (OTHER_PORTAL_COLOR, "Inny portal"),
+        ("#1f9d61", "Przelew"),
+        (OWNER_COLOR, "Właściciel"),
+        (OTHER_PORTAL_COLOR, "Inne"),
         ("#f3f5f8", "Wolne"),
     ]
     items = "".join(
