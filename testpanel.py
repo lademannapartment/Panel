@@ -349,20 +349,25 @@ def load_unit(grid, c, title):
     }
     # Итоги месяца из самой таблицы: строка «SUMA» (доход), «Ob» (занятость),
     # следующая строка «ŚREDNIA» (средняя цена за ночь) и количество броней.
-    monthly = {}
+    monthly = {}      # tylko YEAR: {miesiąc: ...}
+    monthly_ym = {}   # wszystkie lata: {(rok, miesiąc): ...}
     last_day = None
     for r in range(DATA_START_ROW - 1, len(grid)):
         day = parse_day(cell(grid, r, c + OFF_DATE))
-        if day is not None and day.year == YEAR:
+        if day is not None:
             last_day = day
         if cell(grid, r, c + OFF_PORTAL) == "SUMA" and last_day is not None:
-            monthly[last_day.month] = {
+            row = {
                 "ob": parse_pct(cell(grid, r, c + OFF_DATE)),
                 "suma": parse_money(cell(grid, r, c + OFF_PRICE)),
                 "avg": parse_money(cell(grid, r + 1, c + OFF_PRICE)),
                 "bookings": parse_int(cell(grid, r + 1, c + OFF_DATE)),
             }
+            monthly_ym[(last_day.year, last_day.month)] = row
+            if last_day.year == YEAR:
+                monthly[last_day.month] = row
     info["monthly"] = monthly
+    info["monthly_ym"] = monthly_ym
     days = []
     for r in range(DATA_START_ROW - 1, len(grid)):
         day = parse_day(cell(grid, r, c + OFF_DATE))
@@ -509,6 +514,8 @@ def calendar_metrics(units, year, month):
     revenue = 0.0
     bookings = 0
     for u in units:
+        # Liczba rezerwacji: wiersz «LS» pod SUMA w arkuszu; bez niego liczymy pobyty z dni.
+        sheet_row = u["info"].get("monthly_ym", {}).get((year, month))
         month_days = [d for d in u["cal_days"] + u["days"]
                       if d["date"].year == year and d["date"].month == month]
         owner += sum(1 for d in month_days if d["kind"] == "owner")
@@ -517,9 +524,12 @@ def calendar_metrics(units, year, month):
         revenue += sum(d["price"] for d in booked)
         all_days = sorted(u["cal_days"] + u["days"], key=lambda d: d["date"])
         # Blokada (zamknięta data) to nie rezerwacja gościa, więc nie liczy się w «Rezerwacje».
-        bookings += sum(1 for s in build_stays(all_days)
-                        if s["first"].year == year and s["first"].month == month
-                        and "blokada" not in s["portal"].lower())
+        if sheet_row:
+            bookings += sheet_row["bookings"]
+        else:
+            bookings += sum(1 for s in build_stays(all_days)
+                            if s["first"].year == year and s["first"].month == month
+                            and "blokada" not in s["portal"].lower())
     available = calendar.monthrange(year, month)[1] * len(units) - owner
     return {
         "suma": revenue,
