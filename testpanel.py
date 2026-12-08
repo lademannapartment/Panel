@@ -299,11 +299,13 @@ def cell(grid, r, c):
     return ""
 
 
-def find_block_start(grid, sheet_name):
+def find_block_start(grid, sheet_name, prefix=False):
     """Колонка начала блока квартиры (0-based) или None."""
     target = norm(sheet_name)
     for i, value in enumerate(grid[NAME_ROW - 1]):
-        if norm(value) == target:
+        name = norm(value)
+        # prefix=True: w arkuszu historii nazwa ma dopisek z notatką po nazwie apartamentu
+        if name == target or (prefix and name.startswith(target)):
             return i - OFF_DATE
     return None
 
@@ -945,7 +947,7 @@ def show_panel():
         extra = EXTRA_HISTORY.get(sheet_name)
         if history_from and extra:
             hgrid = load_extra_sheet(extra["spreadsheet_id"], extra["sheet"])
-            hc = find_block_start(hgrid, extra["title"])
+            hc = find_block_start(hgrid, extra["title"], prefix=True)
             if hc is None:
                 st.error(f"Nie znaleziono apartamentu «{extra['title']}» w arkuszu historii.")
                 return
