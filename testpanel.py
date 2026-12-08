@@ -525,6 +525,35 @@ def aggregate_by_date(days):
     return agg
 
 
+def render_html_table(df, highlight_last=False):
+    """Таблица в HTML: на телефоне меньше шрифт и отступы, длинные таблицы прокручиваются."""
+    head = "".join(f"<th>{html.escape(str(c))}</th>" for c in df.columns)
+    last = len(df) - 1
+    body = ""
+    for i, row in enumerate(df.itertuples(index=False)):
+        cls = ' class="total"' if highlight_last and i == last else ""
+        body += f"<tr{cls}>" + "".join(f"<td>{html.escape(str(v))}</td>" for v in row) + "</tr>"
+    st.markdown(
+        """
+<style>
+.ptable-wrap {overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px; background:#fff;}
+.ptable {width:100%; border-collapse:collapse; font-size:14px;}
+.ptable th, .ptable td {padding:7px 10px; border-bottom:1px solid #eef0f3; text-align:left;}
+.ptable th {background:#f3f5f8; font-weight:600; font-size:12px; color:#4b5563;}
+.ptable tr:last-child td {border-bottom:none;}
+.ptable tr.total td {background:#d4edda; font-weight:700;}
+@media (max-width: 640px) {
+  .ptable {font-size:12px;}
+  .ptable th, .ptable td {padding:5px 5px;}
+  .ptable th {font-size:10px;}
+}
+</style>
+""" + f'<div class="ptable-wrap"><table class="ptable"><thead><tr>{head}</tr></thead>'
+        f'<tbody>{body}</tbody></table></div>',
+        unsafe_allow_html=True,
+    )
+
+
 def render_calendar(days, year, month):
     agg = aggregate_by_date(days)
     first_weekday, n_days = calendar.monthrange(year, month)
@@ -1005,18 +1034,10 @@ def show_panel():
                   .mark_text(dy=-8, fontSize=11, color="#1c2430")
                   .encode(text=alt.Text("Dochód:Q", format=",.0f")))
         st.altair_chart((bars + labels).properties(height=320), use_container_width=True)
-        last_row = len(table) - 1
-
-        def highlight_total(row):
-            style = "background-color: #d4edda; font-weight: bold;" if row.name == last_row else ""
-            return [style] * len(row)
-
         if choice == ALL_LABEL:
             show_rooms_table(units_data)
         else:
-            st.dataframe(table.style.apply(highlight_total, axis=1),
-                         hide_index=True, use_container_width=True,
-                         height=(len(table) + 1) * 35 + 3)
+            render_html_table(table, highlight_last=True)
 
     with tab_stats:
         render_extended_stats(selected, show_per_unit=(choice == ALL_LABEL))
