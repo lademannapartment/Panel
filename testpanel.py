@@ -951,7 +951,9 @@ def show_panel():
             if hc is None:
                 st.error(f"Nie znaleziono apartamentu «{extra['title']}» w arkuszu historii.")
                 return
-            hist_days = load_history(hgrid, hc, history_from, extra["until"])
+            # Do daty «until» z arkusza historii, od niej z głównego arkusza Doby
+            hist_days = (load_history(hgrid, hc, history_from, extra["until"])
+                         + load_history(grid, c, extra["until"]))
         else:
             hist_days = (load_history(grid, c, history_from)
                          if history_from else [])
