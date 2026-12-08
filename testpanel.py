@@ -902,7 +902,6 @@ def show_panel():
             "Apartament": u["info"]["title"],
             "Zameldowanie": u["info"]["check_in"] or "—",
             "Wymeldowanie": u["info"]["check_out"] or "—",
-            "Sprzątanie": f"{u['info']['cleaning']} zł" if u["info"]["cleaning"] else "—",
         }
         for u in selected
     ])
