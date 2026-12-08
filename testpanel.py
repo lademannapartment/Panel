@@ -486,8 +486,10 @@ def calendar_metrics(units, year, month):
         nights += len(booked)
         revenue += sum(d["price"] for d in booked)
         all_days = sorted(u["cal_days"] + u["days"], key=lambda d: d["date"])
+        # Blokada (zamknięta data) to nie rezerwacja gościa, więc nie liczy się w «Rezerwacje».
         bookings += sum(1 for s in build_stays(all_days)
-                        if s["first"].year == year and s["first"].month == month)
+                        if s["first"].year == year and s["first"].month == month
+                        and "blokada" not in s["portal"].lower())
     available = calendar.monthrange(year, month)[1] * len(units) - owner
     return {
         "suma": revenue,
