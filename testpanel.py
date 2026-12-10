@@ -4,6 +4,7 @@ import hmac
 import html
 import json
 import re
+import unicodedata
 
 import altair as alt
 import gspread
@@ -752,12 +753,20 @@ def render_extended_stats(selected, show_per_unit):
 
 
 # ===== Вход =====
+def login_key(text):
+    """Login bez wielkości liter, spacji, znaków i polskich ogonków: «Pańska 9/4» = «panska94»."""
+    text = str(text).casefold().replace("ł", "l")
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]", "", text)
+
+
 def load_owners():
     raw = st.secrets.get("owners", {})
     owners = {}
     for login, data in raw.items():
         start = data.get("history_from")  # необязательно: дата начала истории из Doby
-        owners[str(login)] = {
+        owners[login_key(login)] = {
             "password": str(data["password"]),
             "units": list(data["units"]),
             "history_from": datetime.date.fromisoformat(str(start)) if start else None,
@@ -779,7 +788,7 @@ def check_login():
         submitted = st.form_submit_button("Zaloguj się")
     if submitted:
         owners = load_owners()
-        entry = owners.get(login.strip())
+        entry = owners.get(login_key(login))
         password_ok = entry is not None and hmac.compare_digest(
             password.encode(), entry["password"].encode())
         if password_ok:
