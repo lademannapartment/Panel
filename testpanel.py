@@ -579,9 +579,9 @@ def render_html_table(df, highlight_last=False):
     st.markdown(
         """
 <style>
-.ptable-wrap {overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px; background:#fff;}
+.ptable-wrap {overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px; background:#fff; color:#1f2937;}
 .ptable {width:100%; border-collapse:collapse; font-size:14px;}
-.ptable th, .ptable td {padding:7px 10px; border-bottom:1px solid #eef0f3; text-align:left;}
+.ptable th, .ptable td {padding:7px 10px; border-bottom:1px solid #eef0f3; text-align:left; color:#1f2937;}
 .ptable th {background:#f3f5f8; font-weight:600; font-size:12px; color:#4b5563;}
 .ptable tr:last-child td {border-bottom:none;}
 .ptable tr.total td {background:#d4edda; font-weight:700;}
