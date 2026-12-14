@@ -590,6 +590,12 @@ def render_html_table(df, highlight_last=False):
   .ptable th, .ptable td {padding:5px 5px;}
   .ptable th {font-size:10px;}
 }
+@media (prefers-color-scheme: dark) {
+  .ptable-wrap {background:#262730; border-color:#3d4150; color:#ffffff;}
+  .ptable th, .ptable td {color:#ffffff; border-bottom-color:#3d4150;}
+  .ptable th {background:#1a1c24; color:#ffffff;}
+  .ptable tr.total td {background:#1f4d2e; color:#ffffff;}
+}
 </style>
 """ + f'<div class="ptable-wrap"><table class="ptable"><thead><tr>{head}</tr></thead>'
         f'<tbody>{body}</tbody></table></div>',
