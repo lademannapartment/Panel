@@ -889,6 +889,11 @@ def show_history_from(units, start):
             key = (d["date"].year, d["date"].month)
             if d["kind"] == "booked" and key in revenue:
                 revenue[key] += d["price"]
+        # Gdy arkusz ma wiersz SUMA dla miesiąca, przychód bierzemy z niego.
+        sheet_sums = u["info"].get("monthly_ym", {})
+        for k in months:
+            if k in sheet_sums:
+                revenue[k] = sheet_sums[k]["suma"]
         columns[u["info"]["title"]] = [revenue[k] for k in months]
     df = pd.DataFrame(columns, index=[f"{MONTHS_PL[m - 1]} {y}" for y, m in months])
     df.index.name = "Miesiąc"
