@@ -995,7 +995,9 @@ def show_panel():
     options = [u["info"]["title"] for u in units_data]
     if len(options) > 1:
         options.append(ALL_LABEL)
-    choice = st.selectbox("Mieszkanie", options=options)
+    # Domyślnie wszystkie pokoje (Razem), gdy właściciel ma więcej niż jedno mieszkanie.
+    default_index = options.index(ALL_LABEL) if ALL_LABEL in options else 0
+    choice = st.selectbox("Mieszkanie", options=options, index=default_index)
     selected = units_data if choice == ALL_LABEL else [
         u for u in units_data if u["info"]["title"] == choice
     ]
@@ -1005,6 +1007,14 @@ def show_panel():
     st.title(f"📊 {choice}")
     st.caption(f"Rezerwacje {YEAR} (stan na {datetime.date.today().strftime('%d.%m.%Y')})"
                f" · Dane z {fetched_at:%H:%M}")
+
+    # Bieżący miesiąc: przychód i rezerwacje wybranych mieszkań od razu po wejściu.
+    today = datetime.date.today()
+    if CAL_START <= today < datetime.date(YEAR + 1, 1, 1):
+        now = calendar_metrics(selected, today.year, today.month)
+        cm1, cm2 = st.columns(2)
+        cm1.metric(f"Dochód — {MONTHS_PL[today.month - 1]} {today.year}", fmt_money(now["suma"]))
+        cm2.metric("Rezerwacje w tym miesiącu", now["bookings"])
 
     info_table = pd.DataFrame([
         {
