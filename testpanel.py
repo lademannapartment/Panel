@@ -41,7 +41,7 @@ PORTAL_COLORS = {
 }
 OWNER_COLOR = "#8e44ad"
 OTHER_PORTAL_COLOR = "#f39c12"
-FREE_STYLE = "background:#f3f5f8;color:#9aa3af;"
+FREE_STYLE = "background:rgba(128,128,128,0.22);color:inherit;opacity:0.7;"
 
 # Старая статистика (2025–2026) — arkusz «Panel Poglądowy»
 # Dla każdego arkusza: które apartamenty (wzorzec w tytule) i gdzie leży kolumna
@@ -639,7 +639,7 @@ def render_calendar(days, year, month):
         elif a:
             style = FREE_STYLE
         else:
-            style = "background:#fafbfc;color:#c4cad3;"
+            style = "background:rgba(128,128,128,0.12);color:inherit;opacity:0.5;"
         today_cls = " today" if date == today else ""
         cells.append(
             f'<div class="cal-cell{today_cls}" style="{style}" title="{html.escape(tip)}">'
