@@ -795,6 +795,7 @@ def load_owners():
         owners[login_key(login)] = {
             "password": str(data["password"]),
             "addresses": addresses,
+            "group": data.get("group"),  # opcjonalnie: logowania tego samego właściciela
         }
     return owners
 
@@ -819,7 +820,13 @@ def check_login():
         if password_ok:
             st.session_state["authed"] = True
             st.session_state["owner_login"] = login.strip()
-            st.session_state["owner_addresses"] = entry["addresses"]
+            # Adresy wszystkich logowań z tą samą grupą (ten sam właściciel).
+            addresses = dict(entry["addresses"])
+            if entry.get("group"):
+                for other in owners.values():
+                    if other is not entry and other.get("group") == entry["group"]:
+                        addresses.update(other["addresses"])
+            st.session_state["owner_addresses"] = addresses
             st.rerun()
         else:
             st.error("Nieprawidłowy login lub hasło")
@@ -979,7 +986,7 @@ def show_panel():
 
     addresses = st.session_state["owner_addresses"]
     if len(addresses) > 1:
-        address = st.sidebar.selectbox("Adres", options=list(addresses), key="owner_address")
+        address = st.selectbox("Adres", options=list(addresses), key="owner_address")
     else:
         address = next(iter(addresses))
 
