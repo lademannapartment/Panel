@@ -287,6 +287,17 @@ def old_history(units):
                 parsed = load_old_sheet(sheet_name)
             for year, monthly in parsed.get(idx, {}).items():
                 history[year][title] = monthly
+    # Październik–grudzień 2026: suma z wiersza SUMA w głównym arkuszu Doby.
+    for u in units:
+        title = u["info"]["title"]
+        if title not in history[2026]:
+            continue
+        monthly = list(history[2026][title])
+        for m in (10, 11, 12):
+            row = u["info"].get("monthly_ym", {}).get((2026, m))
+            if row:
+                monthly[m - 1] = row["suma"]
+        history[2026][title] = monthly
     return history
 
 
