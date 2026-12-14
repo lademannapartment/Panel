@@ -823,13 +823,13 @@ def show_matrix(values, heading):
     def highlight(frame):
         styles = pd.DataFrame("", index=frame.index, columns=frame.columns)
         if best_room:
-            styles.loc[:, best_room] = "background-color: #ffe08a; color: #1f2937; font-weight: bold;"
+            styles.loc[:, best_room] = "background-color: rgba(255, 193, 7, 0.30); font-weight: bold;"
         if ALL_LABEL in frame.columns:
             month_rows = [i for i in frame.index if i != "Razem za rok"]
             totals = frame.loc[month_rows, ALL_LABEL]
             if totals.max() > 0:
-                styles.loc[totals.idxmax(), ALL_LABEL] = "background-color: #ffd8a8; color: #1f2937; font-weight: bold;"
-        styles.loc["Razem za rok", :] = "background-color: #d4edda; color: #1f2937; font-weight: bold;"
+                styles.loc[totals.idxmax(), ALL_LABEL] = "background-color: rgba(255, 140, 0, 0.30); font-weight: bold;"
+        styles.loc["Razem za rok", :] = "background-color: rgba(40, 167, 69, 0.30); font-weight: bold;"
         return styles
 
     st.subheader(heading)
@@ -904,11 +904,11 @@ def show_history_from(units, start):
     def highlight(frame):
         styles = pd.DataFrame("", index=frame.index, columns=frame.columns)
         if best_room:
-            styles.loc[:, best_room] = "background-color: #ffe08a; color: #1f2937; font-weight: bold;"
+            styles.loc[:, best_room] = "background-color: rgba(255, 193, 7, 0.30); font-weight: bold;"
         if ALL_LABEL in frame.columns and frame.loc[month_rows, ALL_LABEL].max() > 0:
             styles.loc[frame.loc[month_rows, ALL_LABEL].idxmax(), ALL_LABEL] = (
-                "background-color: #ffd8a8; color: #1f2937; font-weight: bold;")
-        styles.loc[total_row, :] = "background-color: #d4edda; color: #1f2937; font-weight: bold;"
+                "background-color: rgba(255, 140, 0, 0.30); font-weight: bold;")
+        styles.loc[total_row, :] = "background-color: rgba(40, 167, 69, 0.30); font-weight: bold;"
         return styles
 
     period_days = (datetime.date(YEAR, 1, 1) - start).days
