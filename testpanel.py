@@ -865,15 +865,20 @@ def show_rooms_table(units):
     show_matrix(values, "Przychód według pokojów")
 
 
-def show_old_history(history):
-    for year in OLD_YEARS:
+def history_years(login):
+    """Dla adresu Wieniawskiego tylko historia 2026, dla pozostałych 2025–2026."""
+    return (2026,) if login_key(login).startswith("wieniawskiego") else OLD_YEARS
+
+
+def show_old_history(history, years=OLD_YEARS):
+    for year in years:
         if history[year]:
             show_matrix(history[year], f"Przychód {year}")
 
     rows = [
         {"Miesiąc": MONTHS_PL[m], "Rok": str(year),
          "Dochód": sum(values[m] for values in history[year].values())}
-        for year in OLD_YEARS if history[year]
+        for year in years if history[year]
         for m in range(12)
     ]
     chart_df = pd.DataFrame(rows)
@@ -882,8 +887,8 @@ def show_old_history(history):
         xOffset="Rok:N",
         y=alt.Y("Dochód:Q", title="zł", scale=alt.Scale(domainMin=0)),
         color=alt.Color("Rok:N", legend=alt.Legend(title=None),
-                        scale=alt.Scale(domain=[str(y) for y in OLD_YEARS],
-                                        range=["#c9d7f7", "#2f6fed"])),
+                        scale=alt.Scale(domain=[str(y) for y in years],
+                                        range=["#c9d7f7", "#2f6fed"][len(OLD_YEARS) - len(years):])),
         tooltip=[alt.Tooltip("Miesiąc:N"), alt.Tooltip("Rok:N"),
                  alt.Tooltip("Dochód:Q", format=",.2f", title="Dochód, zł")],
     )
@@ -1012,7 +1017,8 @@ def show_panel():
     st.dataframe(info_table, hide_index=True, use_container_width=True)
 
     old_hist = old_history(selected)
-    has_old = any(old_hist[y] for y in OLD_YEARS)
+    old_years = history_years(st.session_state.get("owner_login", ""))
+    has_old = any(old_hist[y] for y in old_years)
     show_calendar = choice != ALL_LABEL
     month = None  # wybrany miesiąc z kalendarza; w trybie Razem brak podświetlenia
     labels = []
@@ -1020,7 +1026,7 @@ def show_panel():
         labels.append(f"🗓️ Kalendarz {CAL_MONTHS[0][0]}–{YEAR}")
     labels += [f"📅 Przychód najem brutto {YEAR}", f"📈 Statystyka {YEAR}"]
     if has_old:
-        labels.append(f"🕰️ Historia {OLD_YEARS[0]}–{OLD_YEARS[-1]}")
+        labels.append(f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else ""))
     if history_from:
         labels.append(f"📈 Statystyka {history_from.year} od {history_from:%d.%m.%Y}")
     tabs = iter(st.tabs(labels))
@@ -1155,7 +1161,7 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
 
     if has_old:
         with tab_old:
-            show_old_history(old_hist)
+            show_old_history(old_hist, old_years)
 
     if history_from:
         with tab_hist:
