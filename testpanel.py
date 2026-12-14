@@ -579,22 +579,16 @@ def render_html_table(df, highlight_last=False):
     st.markdown(
         """
 <style>
-.ptable-wrap {overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px; background:#fff; color:#1f2937;}
-.ptable {width:100%; border-collapse:collapse; font-size:14px;}
-.ptable th, .ptable td {padding:7px 10px; border-bottom:1px solid #eef0f3; text-align:left; color:#1f2937;}
-.ptable th {background:#f3f5f8; font-weight:600; font-size:12px; color:#4b5563;}
+.ptable-wrap {overflow-x:auto; border:1px solid rgba(128,128,128,0.35); border-radius:10px; background:transparent; color:inherit;}
+.ptable {width:100%; border-collapse:collapse; font-size:14px; color:inherit;}
+.ptable th, .ptable td {padding:7px 10px; border-bottom:1px solid rgba(128,128,128,0.25); text-align:left; color:inherit;}
+.ptable th {background:rgba(128,128,128,0.18); font-weight:600; font-size:12px; opacity:0.85;}
 .ptable tr:last-child td {border-bottom:none;}
-.ptable tr.total td {background:#d4edda; font-weight:700;}
+.ptable tr.total td {background:rgba(40,167,69,0.25); font-weight:700;}
 @media (max-width: 640px) {
   .ptable {font-size:12px;}
   .ptable th, .ptable td {padding:5px 5px;}
   .ptable th {font-size:10px;}
-}
-@media (prefers-color-scheme: dark) {
-  .ptable-wrap {background:#262730; border-color:#3d4150; color:#ffffff;}
-  .ptable th, .ptable td {color:#ffffff; border-bottom-color:#3d4150;}
-  .ptable th {background:#1a1c24; color:#ffffff;}
-  .ptable tr.total td {background:#1f4d2e; color:#ffffff;}
 }
 </style>
 """ + f'<div class="ptable-wrap"><table class="ptable"><thead><tr>{head}</tr></thead>'
