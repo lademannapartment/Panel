@@ -841,6 +841,8 @@ def show_matrix(values, heading):
             if totals.max() > 0:
                 styles.loc[totals.idxmax(), ALL_LABEL] = "background-color: #ffd8a8; color: #1f2937; font-weight: bold;"
         styles.loc["Razem za rok", :] = "background-color: #d4edda; color: #1f2937; font-weight: bold;"
+        if ALL_LABEL in frame.columns:
+            styles.loc["Razem za rok", ALL_LABEL] = "background-color: #6fbf86; color: #1f2937; font-weight: bold;"
         styles = styles.mask(frame == 0, "")  # zera bez podświetlenia
         return styles
 
@@ -926,6 +928,8 @@ def show_history_from(units, start):
             styles.loc[frame.loc[month_rows, ALL_LABEL].idxmax(), ALL_LABEL] = (
                 "background-color: #ffd8a8; color: #1f2937; font-weight: bold;")
         styles.loc[total_row, :] = "background-color: #d4edda; color: #1f2937; font-weight: bold;"
+        if ALL_LABEL in frame.columns:
+            styles.loc[total_row, ALL_LABEL] = "background-color: #6fbf86; color: #1f2937; font-weight: bold;"
         styles = styles.mask(frame == 0, "")  # zera bez podświetlenia
         return styles
 
