@@ -772,15 +772,30 @@ def login_key(text):
     return re.sub(r"[^a-z0-9]", "", text)
 
 
+def parse_address(data):
+    start = data.get("history_from")  # необязательно: дата начала истории из Doby
+    return {
+        "units": list(data["units"]),
+        "history_from": datetime.date.fromisoformat(str(start)) if start else None,
+    }
+
+
 def load_owners():
+    """Jeden login = jeden lub wiele adresów.
+    Jeden adres: units / history_from bezpośrednio przy loginie.
+    Wiele adresów: [owners.LOGIN.addresses."Adres"] z własnymi units / history_from."""
     raw = st.secrets.get("owners", {})
     owners = {}
     for login, data in raw.items():
-        start = data.get("history_from")  # необязательно: дата начала истории из Doby
+        if "addresses" in data:
+            addresses = {str(name): parse_address(addr)
+                         for name, addr in data["addresses"].items()}
+        else:
+            addresses = {str(login): parse_address(data)}
         owners[login_key(login)] = {
             "password": str(data["password"]),
-            "units": list(data["units"]),
-            "history_from": datetime.date.fromisoformat(str(start)) if start else None,
+            "addresses": addresses,
+            "group": data.get("group"),  # opcjonalnie: logowania tego samego właściciela
         }
     return owners
 
@@ -805,8 +820,13 @@ def check_login():
         if password_ok:
             st.session_state["authed"] = True
             st.session_state["owner_login"] = login.strip()
-            st.session_state["owner_units"] = entry["units"]
-            st.session_state["owner_history_from"] = entry["history_from"]
+            # Adresy wszystkich logowań z tą samą grupą (ten sam właściciel).
+            addresses = dict(entry["addresses"])
+            if entry.get("group"):
+                for other in owners.values():
+                    if other is not entry and other.get("group") == entry["group"]:
+                        addresses.update(other["addresses"])
+            st.session_state["owner_addresses"] = addresses
             st.rerun()
         else:
             st.error("Nieprawidłowy login lub hasło")
@@ -964,12 +984,18 @@ def show_panel():
         st.session_state["authed"] = False
         st.rerun()
 
+    addresses = st.session_state["owner_addresses"]
+    if len(addresses) > 1:
+        address = st.selectbox("Adres", options=list(addresses), key="owner_address")
+    else:
+        address = next(iter(addresses))
+
     with st.spinner("Pobieranie danych..."):
         grid, fetched_at = load_grid()
 
-    history_from = st.session_state.get("owner_history_from")
+    history_from = addresses[address]["history_from"]
     units_data = []
-    for sheet_name in st.session_state["owner_units"]:
+    for sheet_name in addresses[address]["units"]:
         c = find_block_start(grid, sheet_name)
         if c is None:
             st.error(f"Nie znaleziono apartamentu «{short_title(sheet_name)}» w arkuszu Doby.")
@@ -1017,7 +1043,7 @@ def show_panel():
     st.dataframe(info_table, hide_index=True, use_container_width=True)
 
     old_hist = old_history(selected)
-    old_years = history_years(st.session_state.get("owner_login", ""))
+    old_years = history_years(address)
     has_old = any(old_hist[y] for y in old_years)
     show_calendar = choice != ALL_LABEL
     month = None  # wybrany miesiąc z kalendarza; w trybie Razem brak podświetlenia
