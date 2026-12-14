@@ -871,7 +871,7 @@ def history_years(login):
 
 
 def show_old_history(history, years=OLD_YEARS):
-    for year in years:
+    for year in sorted(years, reverse=True):
         if history[year]:
             show_matrix(history[year], f"Przychód {year}")
 
