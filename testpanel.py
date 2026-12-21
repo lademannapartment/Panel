@@ -812,44 +812,43 @@ def check_login():
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
 html, body, [class*="css"] {font-family:'Inter', sans-serif;}
-.stApp {
-  background:
-    radial-gradient(800px 400px at 10% -10%, rgba(56,189,248,.25), transparent 60%),
-    radial-gradient(700px 400px at 110% 110%, rgba(168,85,247,.22), transparent 60%),
-    #0b1220;
-}
+.stApp {background:#0b0f14;}
 .block-container {max-width:100% !important; padding:1.5rem 2.5rem !important;}
 .login-hero {
   min-height:86vh; border-radius:20px; padding:44px; display:flex; flex-direction:column;
   justify-content:space-between; color:#e5e7eb;
   background:
-    radial-gradient(600px 420px at 20% 0%, rgba(56,189,248,.28), transparent 60%),
-    radial-gradient(520px 380px at 100% 100%, rgba(168,85,247,.25), transparent 60%),
-    linear-gradient(160deg,#1e293b,#0b1220);
-  border:1px solid rgba(255,255,255,.08);
+    radial-gradient(600px 420px at 30% 20%, rgba(214,170,110,.22), transparent 60%),
+    linear-gradient(160deg,#2b2620 0%,#16140f 55%,#0b0f14 100%);
+  border:1px solid rgba(255,255,255,.06);
 }
 .hero-badge {display:inline-block; align-self:flex-start; font-size:12px; letter-spacing:.12em; font-weight:600;
-  padding:6px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06);}
+  padding:6px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:#e5e7eb;}
+.hero-badge::before {content:"●"; color:#38bdf8; margin-right:8px;}
 .hero-title {font-size:2.6rem; font-weight:800; line-height:1.1; letter-spacing:-0.02em; margin:24px 0 14px;}
-.hero-sub {font-size:1.05rem; opacity:.75; line-height:1.5; max-width:520px;}
+.hero-sub {font-size:1.05rem; color:#9ca3af; line-height:1.5; max-width:520px;}
 .hero-list {margin-top:24px; font-size:1rem; line-height:2;}
-.hero-foot {font-size:12px; opacity:.7; border:1px solid rgba(255,255,255,.2); border-radius:10px; padding:6px 12px; align-self:flex-start;}
-.login-title {font-size:2.2rem; font-weight:800; letter-spacing:-0.02em; margin:0.5rem 0 0.2rem;}
-.login-hint {text-align:center; font-size:0.9rem; opacity:0.65; margin-bottom:1rem; line-height:1.4;}
+.hero-foot {font-size:12px; color:#9ca3af; border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:6px 12px; align-self:flex-start;}
+.login-title {font-size:2.2rem; font-weight:800; letter-spacing:-0.02em; margin:0.5rem 0 0.2rem; color:#f9fafb;}
+.login-hint {text-align:center; font-size:0.9rem; color:#8b93a5; margin-bottom:1rem; line-height:1.4;}
 [data-testid="stForm"] {
-  background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.12) !important;
-  border-radius:20px;
-  backdrop-filter:blur(14px);
-  box-shadow:0 20px 60px rgba(0,0,0,.45);
-  padding:28px;
+  background:transparent;
+  border:none !important;
+  box-shadow:none;
+  padding:0;
 }
+[data-testid="stForm"] label, [data-testid="stForm"] label p {color:#e5e7eb !important; font-weight:500;}
+[data-testid="stForm"] input {
+  background:#161b26 !important; border:1px solid #2a3142 !important;
+  color:#e5e7eb !important; border-radius:12px !important;
+}
+[data-testid="stForm"] input:focus {border-color:#38bdf8 !important; box-shadow:0 0 0 1px #38bdf8 !important;}
 [data-testid="stForm"] button {
-  background:linear-gradient(90deg,#38bdf8,#8b5cf6) !important;
-  border:none !important; color:#fff !important; font-weight:700 !important; border-radius:12px !important;
-  transition:transform .15s, box-shadow .15s;
+  background:#38bdf8 !important;
+  border:none !important; color:#fff !important; font-weight:600 !important; border-radius:12px !important;
+  transition:background .15s, box-shadow .15s;
 }
-[data-testid="stForm"] button:hover {transform:translateY(-1px); box-shadow:0 8px 24px rgba(56,189,248,.35);}
+[data-testid="stForm"] button:hover {background:#2fa8e6 !important; box-shadow:0 8px 24px rgba(56,189,248,.35);}
 .of-brand {
   text-align:center; font-size:1.1rem; font-weight:800; letter-spacing:0.02em;
   margin-top:3rem; padding-bottom:1rem;
