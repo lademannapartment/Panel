@@ -1369,14 +1369,16 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
                     cols[ALL_LABEL] = [sum(v[i] for v in rev2026.values()) for i in range(12)]
                 df26 = pd.DataFrame(cols, index=[f"{MONTHS_PL[i]} 2026" for i in range(12)])
                 df26.index.name = "Miesiąc"
+                # Wiersz łączny za rok pod miesiącami
+                df26.loc["Razem za rok"] = df26.sum()
                 disp = df26.apply(lambda col: col.map(fmt_money)).reset_index()
-                # Najlepszy miesiąc w każdej kolumnie (apartament i Razem) — żółtym
+                # Najlepszy miesiąc w każdej kolumnie (apartament i Razem) — żółtym; bez wiersza łącznego
                 best = set()
                 for col in df26.columns:
-                    vals = df26[col].values
+                    vals = df26[col].values[:12]
                     if len(vals) and vals.max() > 0:
                         best.add((int(vals.argmax()) + 1, df26.columns.get_loc(col) + 1))
-                render_html_table(disp, best_cells=best)  # wszystkie miesiące bez przewijania
+                render_html_table(disp, highlight_last=True, best_cells=best)  # wszystkie miesiące bez przewijania
                 st.caption(f"Dane do {max_d:%d.%m.%Y} włącznie.")
         with tab_stats:
             if not rev2026:
