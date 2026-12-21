@@ -1378,6 +1378,12 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
                     vals = df26[col].values[:12]
                     if len(vals) and vals.max() > 0:
                         best.add((int(vals.argmax()) + 1, df26.columns.get_loc(col) + 1))
+                # Najlepszy miesiąc w sumie (ostatnia kolumna: Razem albo jedyny apartament) — cały wiersz żółtym
+                totals = df26.iloc[:12, -1].values
+                if len(totals) and totals.max() > 0:
+                    top = int(totals.argmax()) + 1
+                    for j in range(1, df26.shape[1] + 1):
+                        best.add((top, j))
                 render_html_table(disp, highlight_last=True, best_cells=best)  # wszystkie miesiące bez przewijania
                 st.caption(f"Dane do {max_d:%d.%m.%Y} włącznie.")
         with tab_stats:
