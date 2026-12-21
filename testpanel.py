@@ -810,8 +810,30 @@ def check_login():
     st.markdown(
         """
 <style>
-.login-title {text-align:center; font-size:1.8rem; font-weight:700; margin:0.5rem 0 0.2rem;}
-.login-hint {text-align:center; font-size:0.9rem; opacity:0.7; margin-bottom:1rem; line-height:1.4;}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+html, body, [class*="css"] {font-family:'Inter', sans-serif;}
+.stApp {
+  background:
+    radial-gradient(800px 400px at 10% -10%, rgba(56,189,248,.25), transparent 60%),
+    radial-gradient(700px 400px at 110% 110%, rgba(168,85,247,.22), transparent 60%),
+    #0b1220;
+}
+.login-title {text-align:center; font-size:2.2rem; font-weight:800; letter-spacing:-0.02em; margin:0.5rem 0 0.2rem;}
+.login-hint {text-align:center; font-size:0.9rem; opacity:0.65; margin-bottom:1rem; line-height:1.4;}
+[data-testid="stForm"] {
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.12) !important;
+  border-radius:20px;
+  backdrop-filter:blur(14px);
+  box-shadow:0 20px 60px rgba(0,0,0,.45);
+  padding:28px;
+}
+[data-testid="stForm"] button {
+  background:linear-gradient(90deg,#38bdf8,#8b5cf6) !important;
+  border:none !important; color:#fff !important; font-weight:700 !important; border-radius:12px !important;
+  transition:transform .15s, box-shadow .15s;
+}
+[data-testid="stForm"] button:hover {transform:translateY(-1px); box-shadow:0 8px 24px rgba(56,189,248,.35);}
 .of-brand {
   text-align:center; font-size:1.1rem; font-weight:800; letter-spacing:0.02em;
   margin-top:3rem; padding-bottom:1rem;
