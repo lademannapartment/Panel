@@ -604,7 +604,7 @@ def aggregate_by_date(days):
     return agg
 
 
-def render_html_table(df, highlight_last=False, best_cells=frozenset()):
+def render_html_table(df, highlight_last=False, best_cells=frozenset(), strong_cells=frozenset()):
     """Таблица в HTML: на телефоне меньше шрифт и отступы, длинные таблицы прокручиваются."""
     head = "".join(f"<th>{html.escape(str(c))}</th>" for c in df.columns)
     last = len(df) - 1
@@ -612,7 +612,8 @@ def render_html_table(df, highlight_last=False, best_cells=frozenset()):
     for i, row in enumerate(df.itertuples(index=False)):
         cls = ' class="total"' if highlight_last and i == last else ""
         cells = "".join(
-            f'<td class="best">{html.escape(str(v))}</td>' if (i, j) in best_cells
+            f'<td class="strong">{html.escape(str(v))}</td>' if (i, j) in strong_cells
+            else f'<td class="best">{html.escape(str(v))}</td>' if (i, j) in best_cells
             else f"<td>{html.escape(str(v))}</td>"
             for j, v in enumerate(row))
         body += f"<tr{cls}>" + cells + "</tr>"
@@ -626,6 +627,7 @@ def render_html_table(df, highlight_last=False, best_cells=frozenset()):
 .ptable tr:last-child td {border-bottom:none;}
 .ptable tr.total td {background:rgba(40,167,69,0.25); font-weight:700;}
 .ptable td.best {background:#ffe08a; color:#1f2937; font-weight:700;}
+.ptable td.strong {background:#facc15; color:#111827; font-weight:800; font-size:15px; box-shadow:inset 0 0 0 2px #eab308;}
 @media (max-width: 640px) {
   .ptable {font-size:12px;}
   .ptable th, .ptable td {padding:5px 5px;}
@@ -1380,7 +1382,9 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
                     vals = df26[col].values[:12]
                     if len(vals) and vals.max() > 0:
                         best.add((int(vals.argmax()), df26.columns.get_loc(col) + 1))
-                render_html_table(disp, highlight_last=True, best_cells=best)  # wszystkie miesiące bez przewijania
+                last_row = df26.shape[0] - 1
+                grand = {(last_row, df26.shape[1])}  # suma roczna w prawym dolnym rogu — mocniej
+                render_html_table(disp, highlight_last=True, best_cells=best, strong_cells=grand)  # wszystkie miesiące bez przewijania
                 st.caption(f"Dane do {max_d:%d.%m.%Y} włącznie.")
         with tab_stats:
             if not rev2026:
