@@ -1213,6 +1213,8 @@ def show_panel():
                  else f"Kalendarz {cal_months[0][0]}–{cal_months[-1][0]}")
     month = None  # wybrany miesiąc z kalendarza; w trybie Razem brak podświetlenia
     labels = []
+    if show_rev26:
+        labels.append("📅 Przychód najem brutto 2026")  # pierwsza zakładka dla ograniczonych od grudnia
     if show_calendar:
         labels.append(f"🗓️ {cal_title}")
     if show_year_tabs:
@@ -1223,15 +1225,13 @@ def show_panel():
         labels.append(f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else ""))
     if history_from and show_hist:
         labels.append(f"📈 Statystyka {history_from.year} od {history_from:%d.%m.%Y}")
-    if show_rev26:
-        labels.append("📅 Przychód najem brutto 2026")
     tabs = iter(st.tabs(labels))
+    tab_rev = next(tabs) if show_rev26 else None
     tab_cal = next(tabs) if show_calendar else None
     tab_month = next(tabs)
     tab_stats = next(tabs)
     tab_old = next(tabs) if has_old else None
     tab_hist = next(tabs) if history_from and show_hist else None
-    tab_rev = next(tabs) if show_rev26 else None
 
     if show_calendar:
         with tab_cal:
