@@ -1343,7 +1343,8 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
                     cols[ALL_LABEL] = [sum(v[i] for v in rev2026.values()) for i in range(12)]
                 df26 = pd.DataFrame(cols, index=[f"{MONTHS_PL[i]} 2026" for i in range(12)])
                 df26.index.name = "Miesiąc"
-                st.dataframe(df26.style.format(fmt_money), use_container_width=True)
+                disp = df26.apply(lambda col: col.map(fmt_money)).reset_index()
+                render_html_table(disp)  # wszystkie miesiące widoczne bez przewijania
                 st.caption(f"Dane do {max_d:%d.%m.%Y} włącznie.")
         with tab_stats:
             if not rev2026:
