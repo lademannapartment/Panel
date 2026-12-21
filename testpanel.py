@@ -816,8 +816,9 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
   background: radial-gradient(700px 420px at 50% 35%, rgba(37,99,235,.10), transparent 70%);
 }
 .block-container {
-  max-width:520px !important; padding-top:1.5rem !important; padding-bottom:1.5rem !important;
-  min-height:calc(100vh - 3rem); display:flex; flex-direction:column; justify-content:center;
+  max-width:520px !important; box-sizing:border-box;
+  min-height:calc(100vh - 3.75rem); padding:1rem 1rem 5rem !important;
+  display:flex; flex-direction:column; justify-content:center;
 }
 .block-container > div {width:100%;}
 [data-testid="stForm"] {
@@ -847,7 +848,7 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
   background:#2563eb !important; color:#fff !important; opacity:1; padding:0.5rem 1rem;
 }
 [data-testid="stForm"] [data-testid="stFormSubmitButton"] button:hover {background:#1d4ed8 !important;}
-.of-brand-wrap {text-align:center; margin-top:40px;}
+.of-brand-wrap {position:fixed; bottom:12px; left:0; right:0; text-align:center; margin:0 !important; pointer-events:none;}
 .of-brand {
   font-size:1.15rem; font-weight:800; letter-spacing:0.02em; display:inline-block;
   background:linear-gradient(90deg,#7dd3fc,#38bdf8,#bae6fd,#0ea5e9,#7dd3fc);
@@ -857,7 +858,7 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
 .of-copy {color:inherit; opacity:0.6; font-size:12px; margin-top:4px;}
 @keyframes of-shimmer { to { background-position:300% center; } }
 @media (max-width: 640px) {
-  .block-container {padding-top:1.5rem !important; padding-left:0.75rem !important; padding-right:0.75rem !important;}
+  .block-container {padding:0.5rem 0.75rem 5rem !important;}
   [data-testid="stForm"] {padding:26px 20px;}
 }
 </style>
