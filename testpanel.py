@@ -1377,11 +1377,11 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
                 for col in df26.columns:
                     vals = df26[col].values[:12]
                     if len(vals) and vals.max() > 0:
-                        best.add((int(vals.argmax()) + 1, df26.columns.get_loc(col) + 1))
+                        best.add((int(vals.argmax()), df26.columns.get_loc(col) + 1))  # wiersze tabeli liczone od 0
                 # Najlepszy miesiąc w sumie (ostatnia kolumna: Razem albo jedyny apartament) — cały wiersz żółtym
                 totals = df26.iloc[:12, -1].values
                 if len(totals) and totals.max() > 0:
-                    top = int(totals.argmax()) + 1
+                    top = int(totals.argmax())  # wiersze tabeli liczone od 0
                     for j in range(1, df26.shape[1] + 1):
                         best.add((top, j))
                 # Kilka apartamentów: najlepszy apartament za rok — cała kolumna żółtym
