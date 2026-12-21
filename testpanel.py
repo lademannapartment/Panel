@@ -973,11 +973,19 @@ def show_matrix(values, heading, cutoff=None):
     year_totals = df.loc["Razem za rok", room_cols]
     # Najlepszy pokój tylko przy kilku apartamentach; przy jednym mieszkaniu nie pokazujemy
     best_room = year_totals.idxmax() if len(room_cols) > 1 and year_totals.max() > 0 else None
+    # Przy jednym apartamencie wyróżniamy najlepszy miesiąc żółtym
+    best_cell = None
+    if len(room_cols) == 1:
+        month_vals = df.loc[[i for i in df.index if i != "Razem za rok"], room_cols[0]]
+        if month_vals.max() > 0:
+            best_cell = (month_vals.idxmax(), room_cols[0])
 
     def highlight(frame):
         styles = pd.DataFrame("", index=frame.index, columns=frame.columns)
         if best_room:
             styles.loc[:, best_room] = "background-color: #ffe08a; color: #1f2937; font-weight: bold;"
+        if best_cell:
+            styles.loc[best_cell[0], best_cell[1]] = "background-color: #ffe08a; color: #1f2937; font-weight: bold;"
         if ALL_LABEL in frame.columns:
             month_rows = [i for i in frame.index if i != "Razem za rok"]
             totals = frame.loc[month_rows, ALL_LABEL]
