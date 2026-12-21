@@ -813,7 +813,7 @@ def check_login():
 .login-title {text-align:center; font-size:1.8rem; font-weight:700; margin:0.5rem 0 0.2rem;}
 .login-hint {text-align:center; font-size:0.9rem; opacity:0.7; margin-bottom:1rem; line-height:1.4;}
 .of-brand {
-  text-align:center; font-size:1.1rem; font-weight:800; letter-spacing:0.12em;
+  text-align:center; font-size:1.1rem; font-weight:800; letter-spacing:0.02em;
   margin-top:3rem; padding-bottom:1rem;
   background:linear-gradient(90deg,#7dd3fc,#38bdf8,#bae6fd,#0ea5e9,#7dd3fc);
   background-size:300% auto; -webkit-background-clip:text; background-clip:text;
@@ -854,7 +854,7 @@ def check_login():
         else:
             with mid:
                 st.error("Nieprawidłowy login lub hasło")
-    st.markdown('<div class="of-brand">OVERFLOW</div>', unsafe_allow_html=True)
+    st.markdown('<div class="of-brand">OverFlow</div>', unsafe_allow_html=True)
     return False
 
 
