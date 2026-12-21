@@ -1431,7 +1431,14 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
                 table["Razem"] = [sum(n for _, n, _ in per_unit),
                                   fmt_money(sum(r for _, _, r in per_unit))]
             disp = pd.DataFrame(table)
-            render_html_table(disp)
+            # Kilka apartamentów: apartament z najwyższym przychodem w grudniu — cała kolumna żółtym
+            best_cells = set()
+            if len(per_unit) > 1:
+                revenues = [r for _, _, r in per_unit]
+                if max(revenues) > 0:
+                    best_col = revenues.index(max(revenues)) + 1
+                    best_cells = {(0, best_col), (1, best_col)}
+            render_html_table(disp, best_cells=best_cells)
             st.caption(f"Grudzień 2026, dane od {min_d:%d.%m.%Y}"
                        + (f" do {max_d:%d.%m.%Y}" if max_d else "") + " włącznie.")
 
