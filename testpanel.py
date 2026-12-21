@@ -866,7 +866,7 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
             '<p>Login to adres obiektu</p></div>',
             unsafe_allow_html=True,
         )
-        login = st.text_input("Adres / login", placeholder="np. Sempołowska 12/5")
+        login = st.text_input("Adres / login")
         password = st.text_input("Hasło", type="password")
         submitted = st.form_submit_button("Zaloguj się", use_container_width=True)
     if submitted:
