@@ -827,7 +827,9 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
 }
 .login-head {text-align:center; width:100%;}
 .login-head svg {display:block; margin:0 auto;}
-.login-head h1, .login-head p {display:block; width:100%; text-align:center; margin-left:auto; margin-right:auto;}
+.login-head .login-h {display:block; width:100%; text-align:center; font-size:1.9rem; font-weight:800; color:inherit; margin:10px 0 6px; padding:0; letter-spacing:-0.01em;}
+.login-head p {display:block; width:100%; text-align:center; margin-left:auto; margin-right:auto;}
+.login-head a {display:none !important;}
 .login-head h1 {font-size:1.9rem; font-weight:800; color:inherit; margin:10px 0 6px; letter-spacing:-0.01em;}
 .login-head p {color:inherit; opacity:0.7; font-size:0.95rem; margin:0 0 22px;}
 [data-testid="stForm"] label, [data-testid="stForm"] label p {font-weight:500;}
@@ -881,7 +883,7 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
             '<path d="M24 50V24l14-10 14 10v26" stroke="url(#of-grad)" stroke-width="3" stroke-linejoin="round"/>'
             '<path d="M32 50V38h8v12" stroke="url(#of-grad)" stroke-width="3" stroke-linejoin="round"/>'
             '</svg>'
-            '<h1>Panel właściciela</h1>'
+            '<div class="login-h">Panel właściciela</div>'
             '<p>Login to adres obiektu</p></div>',
             unsafe_allow_html=True,
         )
