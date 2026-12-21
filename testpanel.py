@@ -829,6 +829,15 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
 .hero-sub {font-size:1.05rem; color:#9ca3af; line-height:1.5; max-width:520px;}
 .hero-list {margin-top:24px; font-size:1rem; line-height:2;}
 .hero-foot {font-size:12px; color:#9ca3af; border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:6px 12px; align-self:flex-start;}
+@media (max-width: 640px) {
+  .block-container {padding:0.75rem 0.75rem !important;}
+  .login-hero {min-height:0; padding:20px; border-radius:16px;}
+  .hero-title {font-size:1.5rem; margin:14px 0 8px;}
+  .hero-sub {font-size:0.9rem;}
+  .hero-list {font-size:0.9rem; line-height:1.7; margin-top:12px;}
+  .hero-foot {margin-top:16px;}
+  .login-title {font-size:1.7rem;}
+}
 .login-title {font-size:2.2rem; font-weight:800; letter-spacing:-0.02em; margin:0.5rem 0 0.2rem; color:#f9fafb;}
 .login-hint {text-align:center; font-size:0.9rem; color:#8b93a5; margin-bottom:1rem; line-height:1.4;}
 [data-testid="stForm"] {
