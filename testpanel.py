@@ -812,89 +812,63 @@ def check_login():
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
 html, body, [class*="css"] {font-family:'Inter', sans-serif;}
-.stApp {background:#0b0f14;}
-.block-container {max-width:100% !important; padding:1.5rem 2.5rem !important;}
-.login-hero {
-  min-height:86vh; border-radius:20px; padding:44px; display:flex; flex-direction:column;
-  justify-content:space-between; color:#e5e7eb;
+.stApp {
   background:
-    radial-gradient(600px 420px at 30% 20%, rgba(214,170,110,.22), transparent 60%),
-    linear-gradient(160deg,#2b2620 0%,#16140f 55%,#0b0f14 100%);
-  border:1px solid rgba(255,255,255,.06);
+    radial-gradient(700px 420px at 50% 35%, rgba(37,99,235,.16), transparent 70%),
+    #0b0f14;
 }
-.hero-badge {display:inline-block; align-self:flex-start; font-size:12px; letter-spacing:.12em; font-weight:600;
-  padding:6px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:#e5e7eb;}
-.hero-badge::before {content:"●"; color:#38bdf8; margin-right:8px;}
-.hero-title {font-size:2.6rem; font-weight:800; line-height:1.1; letter-spacing:-0.02em; margin:24px 0 14px;}
-.hero-sub {font-size:1.05rem; color:#9ca3af; line-height:1.5; max-width:520px;}
-.hero-list {margin-top:24px; font-size:1rem; line-height:2;}
-.hero-foot {font-size:12px; color:#9ca3af; border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:6px 12px; align-self:flex-start;}
-@media (max-width: 640px) {
-  .block-container {padding:0.75rem 0.75rem !important;}
-  .login-hero {min-height:0; padding:20px; border-radius:16px;}
-  .hero-title {font-size:1.5rem; margin:14px 0 8px;}
-  .hero-sub {font-size:0.9rem;}
-  .hero-list {font-size:0.9rem; line-height:1.7; margin-top:12px;}
-  .hero-foot {margin-top:16px;}
-  .login-title {font-size:1.7rem;}
-}
-.login-title {font-size:2.2rem; font-weight:800; letter-spacing:-0.02em; margin:0.5rem 0 0.2rem; color:#f9fafb;}
-.login-hint {text-align:center; font-size:0.9rem; color:#8b93a5; margin-bottom:1rem; line-height:1.4;}
+.block-container {max-width:520px !important; padding-top:3rem !important;}
 [data-testid="stForm"] {
-  background:transparent;
-  border:none !important;
-  box-shadow:none;
-  padding:0;
+  background:#111620; border:1px solid #1f2633 !important; border-radius:16px;
+  box-shadow:0 30px 80px rgba(0,0,0,.5); padding:36px 32px;
 }
-[data-testid="stForm"] label, [data-testid="stForm"] label p {color:#e5e7eb !important; font-weight:500;}
+.login-head {text-align:center;}
+.login-head h1 {font-size:1.9rem; font-weight:800; color:#f9fafb; margin:10px 0 6px; letter-spacing:-0.01em;}
+.login-head p {color:#8b93a5; font-size:0.95rem; margin:0 0 22px;}
+[data-testid="stForm"] label, [data-testid="stForm"] label p {color:#d1d5db !important; font-weight:500;}
 [data-testid="stForm"] input {
   background:#161b26 !important; border:1px solid #2a3142 !important;
-  color:#e5e7eb !important; border-radius:12px !important;
+  color:#e5e7eb !important; border-radius:10px !important;
 }
-[data-testid="stForm"] input:focus {border-color:#38bdf8 !important; box-shadow:0 0 0 1px #38bdf8 !important;}
+[data-testid="stForm"] input:focus {border-color:#2563eb !important; box-shadow:0 0 0 1px #2563eb !important;}
+[data-testid="stForm"] button[kind="secondaryFormSubmit"], [data-testid="stForm"] button[kind="primaryFormSubmit"],
 [data-testid="stForm"] button {
-  background:#38bdf8 !important;
-  border:none !important; color:#fff !important; font-weight:600 !important; border-radius:12px !important;
-  transition:background .15s, box-shadow .15s;
+  background:#2563eb !important; border:none !important; color:#fff !important;
+  font-weight:600 !important; border-radius:10px !important; transition:background .15s, box-shadow .15s;
 }
-[data-testid="stForm"] button:hover {background:#2fa8e6 !important; box-shadow:0 8px 24px rgba(56,189,248,.35);}
+[data-testid="stForm"] button:hover {background:#1d4ed8 !important; box-shadow:0 8px 24px rgba(37,99,235,.35);}
+.of-brand-wrap {text-align:center; margin-top:40px;}
 .of-brand {
-  text-align:center; font-size:1.1rem; font-weight:800; letter-spacing:0.02em;
-  margin-top:3rem; padding-bottom:1rem;
+  font-size:1.15rem; font-weight:800; letter-spacing:0.02em; display:inline-block;
   background:linear-gradient(90deg,#7dd3fc,#38bdf8,#bae6fd,#0ea5e9,#7dd3fc);
   background-size:300% auto; -webkit-background-clip:text; background-clip:text;
   color:transparent; animation:of-shimmer 4s linear infinite;
 }
+.of-copy {color:#6b7280; font-size:12px; margin-top:4px;}
 @keyframes of-shimmer { to { background-position:300% center; } }
+@media (max-width: 640px) {
+  .block-container {padding-top:1.5rem !important; padding-left:0.75rem !important; padding-right:0.75rem !important;}
+  [data-testid="stForm"] {padding:26px 20px;}
+}
 </style>
 """,
         unsafe_allow_html=True,
     )
-    left, right = st.columns([1.1, 1], gap="large")
-    with left:
+    with st.form("login"):
         st.markdown(
-            '<div class="login-hero">'
-            '<div><span class="hero-badge">PORTAL WŁAŚCICIELA</span>'
-            '<div class="hero-title">Przejrzyste rozliczenia i raporty dla właścicieli.</div>'
-            '<div class="hero-sub">Zarządzaj swoimi nieruchomościami, monitoruj rezerwacje '
-            'i kontroluj finanse w jednym miejscu.</div>'
-            '<div class="hero-list">✓ Automatyczne raporty finansowe<br>'
-            '✓ Podgląd rezerwacji w czasie rzeczywistym<br>'
-            '✓ Szybkie wypłaty i pełna przejrzystość</div></div>'
-            '<span class="hero-foot">OverFlow Property Management • Gdańsk</span>'
-            '</div>',
+            '<div class="login-head">'
+            '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">'
+            '<path d="M14 50V16l10-8v42" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>'
+            '<path d="M24 50V24l14-10 14 10v26" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>'
+            '<path d="M32 50V38h8v12" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>'
+            '</svg>'
+            '<h1>Panel właściciela</h1>'
+            '<p>Login to adres obiektu</p></div>',
             unsafe_allow_html=True,
         )
-    with right:
-        st.markdown('<div class="login-title">🏠 Panel właściciela</div>', unsafe_allow_html=True)
-        st.markdown(
-            '<div class="login-hint">Login to adres obiektu</div>',
-            unsafe_allow_html=True,
-        )
-        with st.form("login"):
-            login = st.text_input("Adres / login")
-            password = st.text_input("Hasło", type="password")
-            submitted = st.form_submit_button("Zaloguj się", use_container_width=True)
+        login = st.text_input("Adres / login", placeholder="np. Sempołowska 12/5")
+        password = st.text_input("Hasło", type="password")
+        submitted = st.form_submit_button("Zaloguj się", use_container_width=True)
     if submitted:
         owners = load_owners()
         entry = owners.get(login_key(login))
@@ -912,13 +886,15 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
             st.session_state["owner_addresses"] = addresses
             st.rerun()
         else:
-            with right:
-                st.error("Nieprawidłowy login lub hasło")
-    st.markdown('<div class="of-brand">OverFlow</div>', unsafe_allow_html=True)
+            st.error("Nieprawidłowy login lub hasło")
+    st.markdown(
+        '<div class="of-brand-wrap"><div class="of-brand">OverFlow</div>'
+        '<div class="of-copy">© 2026 OverFlow • System zarządzania obiektami</div></div>',
+        unsafe_allow_html=True,
+    )
     return False
 
 
-# ===== Панель =====
 def build_matrix(values):
     """values: {nazwa pokoju: [12 kwot]} -> miesiące w wierszach, kolumna Razem, wiersz łączny."""
     short = {" ".join(name.split()[:2]): vals for name, vals in values.items()}
