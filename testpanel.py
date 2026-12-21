@@ -869,9 +869,15 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
         st.markdown(
             '<div class="login-head">'
             '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">'
-            '<path d="M14 50V16l10-8v42" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>'
-            '<path d="M24 50V24l14-10 14 10v26" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>'
-            '<path d="M32 50V38h8v12" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>'
+            '<defs><linearGradient id="of-grad" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="-56" y1="0" x2="0" y2="0">'
+            '<stop offset="0" stop-color="#7dd3fc"/><stop offset="0.35" stop-color="#38bdf8"/>'
+            '<stop offset="0.6" stop-color="#bae6fd"/><stop offset="0.8" stop-color="#0ea5e9"/>'
+            '<animate attributeName="x1" values="-56;0" dur="3s" repeatCount="indefinite"/>'
+            '<animate attributeName="x2" values="0;56" dur="3s" repeatCount="indefinite"/>'
+            '</linearGradient></defs>'
+            '<path d="M14 50V16l10-8v42" stroke="url(#of-grad)" stroke-width="3" stroke-linejoin="round"/>'
+            '<path d="M24 50V24l14-10 14 10v26" stroke="url(#of-grad)" stroke-width="3" stroke-linejoin="round"/>'
+            '<path d="M32 50V38h8v12" stroke="url(#of-grad)" stroke-width="3" stroke-linejoin="round"/>'
             '</svg>'
             '<h1>Panel właściciela</h1>'
             '<p>Login to adres obiektu</p></div>',
