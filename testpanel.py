@@ -294,6 +294,11 @@ def old_history(units):
             continue
         monthly = list(history[2026][title])
         for m in (10, 11, 12):
+            if u["info"].get("limited"):
+                monthly[m - 1] = sum(d["price"] for d in u["cal_days"]
+                                     if d["kind"] == "booked" and d["date"].year == 2026
+                                     and d["date"].month == m)
+                continue
             row = u["info"].get("monthly_ym", {}).get((2026, m))
             if row:
                 monthly[m - 1] = row["suma"]
@@ -533,10 +538,11 @@ def monthly_summary(selected, days):
     return result
 
 
-def shift_cal_month(delta):
+def shift_cal_month(delta, months=None):
     """Przesuwa wybrany miesiąc kalendarza o delta (-1 wstecz, +1 do przodu)."""
-    index = CAL_MONTHS.index(st.session_state["cal_ym"]) + delta
-    st.session_state["cal_ym"] = CAL_MONTHS[max(0, min(index, len(CAL_MONTHS) - 1))]
+    months = months or CAL_MONTHS
+    index = months.index(st.session_state["cal_ym"]) + delta
+    st.session_state["cal_ym"] = months[max(0, min(index, len(months) - 1))]
 
 
 def calendar_metrics(units, year, month):
@@ -1175,24 +1181,27 @@ def show_panel():
 
     old_hist = old_history(selected)
     old_years = history_years(address)
-    if is_limited(selected):
-        # Dane z arkusza historii za 2026 obejmują cały rok, więc przy limicie ich nie pokazujemy.
-        old_years = [y for y in old_years if y < 2026]
     has_old = show_hist and any(old_hist[y] for y in old_years)
     show_calendar = choice != ALL_LABEL
+    # Właściciel z max_date widzi tylko miesiące do tej daty i bez zakładek za cały 2027 rok.
+    cal_months = [ym for ym in CAL_MONTHS if max_d is None or datetime.date(ym[0], ym[1], 1) <= max_d]
+    show_year_tabs = max_d is None
+    cal_title = (f"Kalendarz {cal_months[0][0]}" if cal_months[0][0] == cal_months[-1][0]
+                 else f"Kalendarz {cal_months[0][0]}–{cal_months[-1][0]}")
     month = None  # wybrany miesiąc z kalendarza; w trybie Razem brak podświetlenia
     labels = []
     if show_calendar:
-        labels.append(f"🗓️ Kalendarz {CAL_MONTHS[0][0]}–{YEAR}")
-    labels += [f"📅 Przychód najem brutto {YEAR}", f"📈 Statystyka {YEAR}"]
+        labels.append(f"🗓️ {cal_title}")
+    if show_year_tabs:
+        labels += [f"📅 Przychód najem brutto {YEAR}", f"📈 Statystyka {YEAR}"]
     if has_old:
         labels.append(f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else ""))
     if history_from and show_hist:
         labels.append(f"📈 Statystyka {history_from.year} od {history_from:%d.%m.%Y}")
     tabs = iter(st.tabs(labels))
     tab_cal = next(tabs) if show_calendar else None
-    tab_month = next(tabs)
-    tab_stats = next(tabs)
+    tab_month = next(tabs) if show_year_tabs else None
+    tab_stats = next(tabs) if show_year_tabs else None
     tab_old = next(tabs) if has_old else None
     tab_hist = next(tabs) if history_from and show_hist else None
 
@@ -1200,8 +1209,8 @@ def show_panel():
         with tab_cal:
             today_ym = (datetime.date.today().year, datetime.date.today().month)
             if "cal_ym" not in st.session_state:
-                st.session_state["cal_ym"] = today_ym if today_ym in CAL_MONTHS else CAL_MONTHS[0]
-            current = CAL_MONTHS.index(st.session_state["cal_ym"])
+                st.session_state["cal_ym"] = today_ym if today_ym in cal_months else cal_months[0]
+            current = cal_months.index(st.session_state["cal_ym"])
             st.markdown(
                 """
 <style>
@@ -1226,23 +1235,23 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
                 """,
                 unsafe_allow_html=True,
             )
-            prev_label = (f"← {MONTHS_PL[CAL_MONTHS[current - 1][1] - 1]}"
+            prev_label = (f"← {MONTHS_PL[cal_months[current - 1][1] - 1]}"
                           if current > 0 else " ")
-            next_label = (f"{MONTHS_PL[CAL_MONTHS[current + 1][1] - 1]} →"
-                          if current < len(CAL_MONTHS) - 1 else " ")
+            next_label = (f"{MONTHS_PL[cal_months[current + 1][1] - 1]} →"
+                          if current < len(cal_months) - 1 else " ")
             prev_col, pick_col, next_col = st.columns([1, 2, 1])
             prev_col.button(prev_label, key="cal_prev", use_container_width=True,
-                            disabled=current == 0, on_click=shift_cal_month, args=(-1,))
+                            disabled=current == 0, on_click=shift_cal_month, args=(-1, cal_months))
             pick_col.selectbox(
                 "Miesiąc",
-                options=CAL_MONTHS,
+                options=cal_months,
                 key="cal_ym",
                 label_visibility="collapsed",
                 format_func=lambda ym: f"{MONTHS_PL[ym[1] - 1]} {ym[0]}",
             )
             next_col.button(next_label, key="cal_next", use_container_width=True,
-                            disabled=current == len(CAL_MONTHS) - 1,
-                            on_click=shift_cal_month, args=(1,))
+                            disabled=current == len(cal_months) - 1,
+                            on_click=shift_cal_month, args=(1, cal_months))
             cal_year, month = st.session_state["cal_ym"]
             if cal_year == YEAR:
                 m_sum = monthly_summary(selected, days)[month]
@@ -1259,65 +1268,66 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
             cal_days = [d for u in selected for d in u["cal_days"] + u["days"]]
             render_calendar(cal_days, cal_year, month)
 
-    with tab_month:
-        summary = monthly_summary(selected, days)
-        year_suma = sum(summary[m]["suma"] for m in range(1, 13))
-        year_bookings = sum(summary[m]["bookings"] for m in range(1, 13))
-        year_metrics = unit_metrics(days)
-        year_nights = year_metrics["nights"]
-        year_ob = (100 * year_nights / year_metrics["available"]
-                   if year_metrics["available"] else 0.0)
-        year_avg = year_suma / year_nights if year_nights else 0.0
-        rows = [
-            {
-                "Miesiąc": MONTHS_PL[m - 1],
-                "Suma (dochód)": fmt_money(summary[m]["suma"]),
-                "Średnia za noc": fmt_money(summary[m]["avg"]) if summary[m]["suma"] else "—",
-                "Obłożenie": f"{summary[m]['ob']:.2f}%",
-                "Rezerwacje": summary[m]["bookings"],
-            }
-            for m in range(1, 13)
-        ]
-        rows.append({
-            "Miesiąc": f"Razem za rok {YEAR}",
-            "Suma (dochód)": fmt_money(year_suma),
-            "Średnia za noc": fmt_money(year_avg) if year_suma else "—",
-            "Obłożenie": f"{year_ob:.2f}%",
-            "Rezerwacje": year_bookings,
-        })
-        table = pd.DataFrame(rows)
-        chart_df = pd.DataFrame({
-            "Miesiąc": [MONTHS_PL[m - 1] for m in range(1, 13)],
-            "Kolejność": list(range(1, 13)),
-            "Dochód": [summary[m]["suma"] for m in range(1, 13)],
-            "Rezerwacje": [summary[m]["bookings"] for m in range(1, 13)],
-            "Obłożenie": [summary[m]["ob"] for m in range(1, 13)],
-            "Wybrany": [m == month for m in range(1, 13)],
-        })
-        base = alt.Chart(chart_df).encode(
-            x=alt.X("Miesiąc:N", sort=MONTHS_PL,
-                    axis=alt.Axis(labelAngle=-45, title=None)),
-            y=alt.Y("Dochód:Q", title="zł", scale=alt.Scale(domainMin=0)),
-            color=alt.condition(alt.datum.Wybrany, alt.value("#2f6fed"), alt.value("#c9d7f7")),
-            tooltip=[
-                alt.Tooltip("Miesiąc:N"),
-                alt.Tooltip("Dochód:Q", format=",.2f", title="Dochód, zł"),
-                alt.Tooltip("Rezerwacje:Q", title="Rezerwacje"),
-                alt.Tooltip("Obłożenie:Q", format=".2f", title="Obłożenie, %"),
-            ],
-        )
-        bars = base.mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
-        labels = (base.transform_filter(alt.datum.Dochód > 0)
-                  .mark_text(dy=-8, fontSize=11, color="#8b93a5")
-                  .encode(text=alt.Text("Dochód:Q", format=",.0f")))
-        st.altair_chart((bars + labels).properties(height=320), use_container_width=True)
-        if choice == ALL_LABEL:
-            show_rooms_table(units_data)
-        else:
-            render_html_table(table, highlight_last=True)
+    if show_year_tabs:
+        with tab_month:
+            summary = monthly_summary(selected, days)
+            year_suma = sum(summary[m]["suma"] for m in range(1, 13))
+            year_bookings = sum(summary[m]["bookings"] for m in range(1, 13))
+            year_metrics = unit_metrics(days)
+            year_nights = year_metrics["nights"]
+            year_ob = (100 * year_nights / year_metrics["available"]
+                       if year_metrics["available"] else 0.0)
+            year_avg = year_suma / year_nights if year_nights else 0.0
+            rows = [
+                {
+                    "Miesiąc": MONTHS_PL[m - 1],
+                    "Suma (dochód)": fmt_money(summary[m]["suma"]),
+                    "Średnia za noc": fmt_money(summary[m]["avg"]) if summary[m]["suma"] else "—",
+                    "Obłożenie": f"{summary[m]['ob']:.2f}%",
+                    "Rezerwacje": summary[m]["bookings"],
+                }
+                for m in range(1, 13)
+            ]
+            rows.append({
+                "Miesiąc": f"Razem za rok {YEAR}",
+                "Suma (dochód)": fmt_money(year_suma),
+                "Średnia za noc": fmt_money(year_avg) if year_suma else "—",
+                "Obłożenie": f"{year_ob:.2f}%",
+                "Rezerwacje": year_bookings,
+            })
+            table = pd.DataFrame(rows)
+            chart_df = pd.DataFrame({
+                "Miesiąc": [MONTHS_PL[m - 1] for m in range(1, 13)],
+                "Kolejność": list(range(1, 13)),
+                "Dochód": [summary[m]["suma"] for m in range(1, 13)],
+                "Rezerwacje": [summary[m]["bookings"] for m in range(1, 13)],
+                "Obłożenie": [summary[m]["ob"] for m in range(1, 13)],
+                "Wybrany": [m == month for m in range(1, 13)],
+            })
+            base = alt.Chart(chart_df).encode(
+                x=alt.X("Miesiąc:N", sort=MONTHS_PL,
+                        axis=alt.Axis(labelAngle=-45, title=None)),
+                y=alt.Y("Dochód:Q", title="zł", scale=alt.Scale(domainMin=0)),
+                color=alt.condition(alt.datum.Wybrany, alt.value("#2f6fed"), alt.value("#c9d7f7")),
+                tooltip=[
+                    alt.Tooltip("Miesiąc:N"),
+                    alt.Tooltip("Dochód:Q", format=",.2f", title="Dochód, zł"),
+                    alt.Tooltip("Rezerwacje:Q", title="Rezerwacje"),
+                    alt.Tooltip("Obłożenie:Q", format=".2f", title="Obłożenie, %"),
+                ],
+            )
+            bars = base.mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+            labels = (base.transform_filter(alt.datum.Dochód > 0)
+                      .mark_text(dy=-8, fontSize=11, color="#8b93a5")
+                      .encode(text=alt.Text("Dochód:Q", format=",.0f")))
+            st.altair_chart((bars + labels).properties(height=320), use_container_width=True)
+            if choice == ALL_LABEL:
+                show_rooms_table(units_data)
+            else:
+                render_html_table(table, highlight_last=True)
 
-    with tab_stats:
-        render_extended_stats(selected, show_per_unit=(choice == ALL_LABEL))
+        with tab_stats:
+            render_extended_stats(selected, show_per_unit=(choice == ALL_LABEL))
 
     if has_old:
         with tab_old:
