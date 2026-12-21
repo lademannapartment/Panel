@@ -1128,6 +1128,8 @@ def show_panel():
     def in_range(day):
         return (min_d is None or day >= min_d) and (max_d is None or day <= max_d)
     show_hist = min_d is None  # właściciel z min_date widzi tylko przyszłe dni, bez historii
+    # Właściciel z min_date w grudniu 2026: zakładka z przychodem za grudzień od tej daty
+    show_rev26 = min_d is not None and min_d.year == 2026 and min_d.month == 12
     if len(addresses) > 1:
         address = st.selectbox("Adres", options=list(addresses), key="owner_address")
     else:
@@ -1221,12 +1223,15 @@ def show_panel():
         labels.append(f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else ""))
     if history_from and show_hist:
         labels.append(f"📈 Statystyka {history_from.year} od {history_from:%d.%m.%Y}")
+    if show_rev26:
+        labels.append("💰 Dochód 2026")
     tabs = iter(st.tabs(labels))
     tab_cal = next(tabs) if show_calendar else None
     tab_month = next(tabs)
     tab_stats = next(tabs)
     tab_old = next(tabs) if has_old else None
     tab_hist = next(tabs) if history_from and show_hist else None
+    tab_rev = next(tabs) if show_rev26 else None
 
     if show_calendar:
         with tab_cal:
@@ -1392,6 +1397,25 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
     if history_from and show_hist:
         with tab_hist:
             show_history_from(selected, history_from)
+
+    if show_rev26:
+        with tab_rev:
+            rows = []
+            for u in selected:
+                dec = [d for d in u["cal_days"]
+                       if d["date"].year == 2026 and d["date"].month == 12
+                       and d["kind"] == "booked" and "blokada" not in d["portal"].lower()]
+                rows.append({"Apartament": u["info"]["title"], "Noce": len(dec),
+                             "Dochód": sum(d["price"] for d in dec)})
+            if len(rows) > 1:
+                rows.append({"Apartament": "Razem", "Noce": sum(r["Noce"] for r in rows),
+                             "Dochód": sum(r["Dochód"] for r in rows)})
+            rev_df = pd.DataFrame(rows)
+            disp = rev_df.copy()
+            disp["Dochód"] = disp["Dochód"].map(fmt_money)
+            render_html_table(disp, highlight_last=len(rows) > 1)
+            st.caption(f"Grudzień 2026, dane od {min_d:%d.%m.%Y}"
+                       + (f" do {max_d:%d.%m.%Y}" if max_d else "") + " włącznie.")
 
     st.markdown(
         "<div style='font-size:12px;color:#888;margin-top:20px'>Kwoty podane według cen z tabeli.</div>",
