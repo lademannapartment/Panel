@@ -829,12 +829,16 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
   border-radius:10px !important;
 }
 [data-testid="stForm"] input:focus {border-color:#2563eb !important; box-shadow:0 0 0 1px #2563eb !important;}
-[data-testid="stForm"] button[kind="secondaryFormSubmit"], [data-testid="stForm"] button[kind="primaryFormSubmit"],
-[data-testid="stForm"] button {
+[data-testid="stFormSubmitButton"] button {
   background:#2563eb !important; border:none !important; color:#fff !important;
   font-weight:600 !important; border-radius:10px !important; transition:background .15s, box-shadow .15s;
 }
-[data-testid="stForm"] button:hover {background:#1d4ed8 !important; box-shadow:0 8px 24px rgba(37,99,235,.35);}
+[data-testid="stFormSubmitButton"] button:hover {background:#1d4ed8 !important; box-shadow:0 8px 24px rgba(37,99,235,.35);}
+[data-testid="stTextInput"] button {
+  background:transparent !important; border:none !important; box-shadow:none !important;
+  color:inherit !important; opacity:0.55; padding:0 10px;
+}
+[data-testid="stTextInput"] button:hover {opacity:1;}
 .of-brand-wrap {text-align:center; margin-top:40px;}
 .of-brand {
   font-size:1.15rem; font-weight:800; letter-spacing:0.02em; display:inline-block;
