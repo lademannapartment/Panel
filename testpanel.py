@@ -627,7 +627,7 @@ def render_html_table(df, highlight_last=False, best_cells=frozenset(), strong_c
 .ptable tr:last-child td {border-bottom:none;}
 .ptable tr.total td {background:rgba(40,167,69,0.25); font-weight:700;}
 .ptable td.best {background:#ffe08a; color:#1f2937; font-weight:700;}
-.ptable td.strong {background:#facc15; color:#111827; font-weight:800; font-size:15px; box-shadow:inset 0 0 0 2px #eab308;}
+.ptable td.strong, .ptable tr.total td.strong {background:#facc15; color:#111827; font-weight:800; font-size:15px; box-shadow:inset 0 0 0 2px #eab308;}
 @media (max-width: 640px) {
   .ptable {font-size:12px;}
   .ptable th, .ptable td {padding:5px 5px;}
