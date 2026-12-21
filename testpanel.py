@@ -1384,6 +1384,14 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
                     top = int(totals.argmax()) + 1
                     for j in range(1, df26.shape[1] + 1):
                         best.add((top, j))
+                # Kilka apartamentów: najlepszy apartament za rok — cała kolumna żółtym
+                rooms = [c for c in df26.columns if c != ALL_LABEL]
+                if len(rooms) > 1:
+                    room_totals = df26.iloc[:12][rooms].sum()
+                    if room_totals.max() > 0:
+                        best_col = df26.columns.get_loc(room_totals.idxmax()) + 1
+                        for i in range(df26.shape[0]):
+                            best.add((i, best_col))
                 render_html_table(disp, highlight_last=True, best_cells=best)  # wszystkie miesiące bez przewijania
                 st.caption(f"Dane do {max_d:%d.%m.%Y} włącznie.")
         with tab_stats:
