@@ -617,7 +617,7 @@ def render_html_table(df, highlight_last=False):
 <style>
 .ptable-wrap {overflow-x:auto; border:1px solid rgba(128,128,128,0.35); border-radius:10px; background:transparent; color:inherit;}
 .ptable {width:100%; border-collapse:collapse; font-size:14px; color:inherit;}
-.ptable th, .ptable td {padding:7px 10px; border-bottom:1px solid rgba(128,128,128,0.25); text-align:left; color:inherit;}
+.ptable th, .ptable td {padding:7px 10px; border-bottom:1px solid rgba(128,128,128,0.25); text-align:left; color:inherit; white-space:nowrap;}
 .ptable th {background:rgba(128,128,128,0.18); font-weight:600; font-size:12px; opacity:0.85;}
 .ptable tr:last-child td {border-bottom:none;}
 .ptable tr.total td {background:rgba(40,167,69,0.25); font-weight:700;}
@@ -1354,7 +1354,7 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
             if not rev2026:
                 st.info("Brak danych za 2026 rok.")
             else:
-                cols = dict(rev2026)
+                cols = {" ".join(t.split()[:2]): v for t, v in rev2026.items()}  # krótkie nazwy kolumn
                 if len(cols) > 1:
                     cols[ALL_LABEL] = [sum(v[i] for v in rev2026.values()) for i in range(12)]
                 df26 = pd.DataFrame(cols, index=[f"{MONTHS_PL[i]} 2026" for i in range(12)])
