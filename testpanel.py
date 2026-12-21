@@ -815,7 +815,11 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
 .stApp {
   background: radial-gradient(700px 420px at 50% 35%, rgba(37,99,235,.10), transparent 70%);
 }
-.block-container {max-width:520px !important; padding-top:3rem !important;}
+.block-container {
+  max-width:520px !important; padding-top:1.5rem !important; padding-bottom:1.5rem !important;
+  min-height:calc(100vh - 3rem); display:flex; flex-direction:column; justify-content:center;
+}
+.block-container > div {width:100%;}
 [data-testid="stForm"] {
   background:rgba(128,128,128,.06); border:1px solid rgba(128,128,128,.25) !important; border-radius:16px;
   box-shadow:0 20px 60px rgba(0,0,0,.12); padding:36px 32px;
@@ -834,11 +838,15 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
   font-weight:600 !important; border-radius:10px !important; transition:background .15s, box-shadow .15s;
 }
 [data-testid="stFormSubmitButton"] button:hover {background:#1d4ed8 !important; box-shadow:0 8px 24px rgba(37,99,235,.35);}
-[data-testid="stTextInput"] button {
+[data-testid="stForm"] button {
   background:transparent !important; border:none !important; box-shadow:none !important;
   color:inherit !important; opacity:0.55; padding:0 10px;
 }
-[data-testid="stTextInput"] button:hover {opacity:1;}
+[data-testid="stForm"] button:hover {opacity:1; background:transparent !important;}
+[data-testid="stForm"] [data-testid="stFormSubmitButton"] button {
+  background:#2563eb !important; color:#fff !important; opacity:1; padding:0.5rem 1rem;
+}
+[data-testid="stForm"] [data-testid="stFormSubmitButton"] button:hover {background:#1d4ed8 !important;}
 .of-brand-wrap {text-align:center; margin-top:40px;}
 .of-brand {
   font-size:1.15rem; font-weight:800; letter-spacing:0.02em; display:inline-block;
