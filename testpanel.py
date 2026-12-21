@@ -1401,14 +1401,16 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
     if show_rev26:
         with tab_rev:
             rows = []
+            first_col = "Miesiąc" if len(selected) == 1 else "Apartament"
             for u in selected:
                 dec = [d for d in u["cal_days"]
                        if d["date"].year == 2026 and d["date"].month == 12
                        and d["kind"] == "booked" and "blokada" not in d["portal"].lower()]
-                rows.append({"Apartament": u["info"]["title"], "Noce": len(dec),
+                label = "Grudzień 2026" if len(selected) == 1 else u["info"]["title"]
+                rows.append({first_col: label, "Noce": len(dec),
                              "Dochód": sum(d["price"] for d in dec)})
             if len(rows) > 1:
-                rows.append({"Apartament": "Razem", "Noce": sum(r["Noce"] for r in rows),
+                rows.append({first_col: "Razem", "Noce": sum(r["Noce"] for r in rows),
                              "Dochód": sum(r["Dochód"] for r in rows)})
             rev_df = pd.DataFrame(rows)
             disp = rev_df.copy()
