@@ -1372,26 +1372,14 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
                 # Wiersz łączny za rok pod miesiącami
                 df26.loc["Razem za rok"] = df26.sum()
                 disp = df26.apply(lambda col: col.map(fmt_money)).reset_index()
-                # Najlepszy miesiąc w każdej kolumnie (apartament i Razem) — żółtym; bez wiersza łącznego
+                # Lepszy miesiąc w roku w każdym apartamencie — żółtym (wiersze tabeli liczone od 0)
                 best = set()
                 for col in df26.columns:
+                    if col == ALL_LABEL:
+                        continue
                     vals = df26[col].values[:12]
                     if len(vals) and vals.max() > 0:
-                        best.add((int(vals.argmax()), df26.columns.get_loc(col) + 1))  # wiersze tabeli liczone od 0
-                # Najlepszy miesiąc w sumie (ostatnia kolumna: Razem albo jedyny apartament) — cały wiersz żółtym
-                totals = df26.iloc[:12, -1].values
-                if len(totals) and totals.max() > 0:
-                    top = int(totals.argmax())  # wiersze tabeli liczone od 0
-                    for j in range(1, df26.shape[1] + 1):
-                        best.add((top, j))
-                # Kilka apartamentów: najlepszy apartament za rok — cała kolumna żółtym
-                rooms = [c for c in df26.columns if c != ALL_LABEL]
-                if len(rooms) > 1:
-                    room_totals = df26.iloc[:12][rooms].sum()
-                    if room_totals.max() > 0:
-                        best_col = df26.columns.get_loc(room_totals.idxmax()) + 1
-                        for i in range(df26.shape[0]):
-                            best.add((i, best_col))
+                        best.add((int(vals.argmax()), df26.columns.get_loc(col) + 1))
                 render_html_table(disp, highlight_last=True, best_cells=best)  # wszystkie miesiące bez przewijania
                 st.caption(f"Dane do {max_d:%d.%m.%Y} włącznie.")
         with tab_stats:
