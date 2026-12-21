@@ -1224,7 +1224,7 @@ def show_panel():
     if history_from and show_hist:
         labels.append(f"📈 Statystyka {history_from.year} od {history_from:%d.%m.%Y}")
     if show_rev26:
-        labels.append("💰 Dochód 2026")
+        labels.append("📅 Przychód najem brutto 2026")
     tabs = iter(st.tabs(labels))
     tab_cal = next(tabs) if show_calendar else None
     tab_month = next(tabs)
