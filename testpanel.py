@@ -807,11 +807,35 @@ def short_title(sheet_name):
 def check_login():
     if st.session_state.get("authed"):
         return True
-    st.title("🏠 Panel właściciela")
-    with st.form("login"):
-        login = st.text_input("Adres / login")
-        password = st.text_input("Hasło", type="password")
-        submitted = st.form_submit_button("Zaloguj się")
+    st.markdown(
+        """
+<style>
+.login-title {text-align:center; font-size:1.8rem; font-weight:700; margin:0.5rem 0 0.2rem;}
+.login-hint {text-align:center; font-size:0.9rem; opacity:0.7; margin-bottom:1rem; line-height:1.4;}
+.of-brand {
+  text-align:center; font-size:1.1rem; font-weight:800; letter-spacing:0.12em;
+  margin-top:3rem; padding-bottom:1rem;
+  background:linear-gradient(90deg,#7dd3fc,#38bdf8,#bae6fd,#0ea5e9,#7dd3fc);
+  background-size:300% auto; -webkit-background-clip:text; background-clip:text;
+  color:transparent; animation:of-shimmer 4s linear infinite;
+}
+@keyframes of-shimmer { to { background-position:300% center; } }
+</style>
+""",
+        unsafe_allow_html=True,
+    )
+    _, mid, _ = st.columns([1, 2, 1])
+    with mid:
+        st.markdown('<div class="login-title">🏠 Panel właściciela</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="login-hint">Login to adres obiektu, np. <b>Sempołowska 12/5</b>.<br>'
+            'Hasło otrzymali Państwo od administratora.</div>',
+            unsafe_allow_html=True,
+        )
+        with st.form("login"):
+            login = st.text_input("Adres / login")
+            password = st.text_input("Hasło", type="password")
+            submitted = st.form_submit_button("Zaloguj się", use_container_width=True)
     if submitted:
         owners = load_owners()
         entry = owners.get(login_key(login))
@@ -829,7 +853,9 @@ def check_login():
             st.session_state["owner_addresses"] = addresses
             st.rerun()
         else:
-            st.error("Nieprawidłowy login lub hasło")
+            with mid:
+                st.error("Nieprawidłowy login lub hasło")
+    st.markdown('<div class="of-brand">OVERFLOW</div>', unsafe_allow_html=True)
     return False
 
 
