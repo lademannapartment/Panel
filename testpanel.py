@@ -488,10 +488,29 @@ def unit_metrics(days):
 
 
 
+def is_limited(units):
+    """Właściciel z min_date/max_date: liczby tylko z dni w zakresie, bez sum z arkusza."""
+    return any(u["info"].get("limited") for u in units)
+
+
 def monthly_summary(selected, days):
     """Итоги по месяцам: для одной квартиры берём строки таблицы,
     для «Razem» суммируем квартиры и пересчитываем занятость и среднюю цену."""
     result = {}
+    if is_limited(selected):
+        stats = monthly_stats(days)
+        for m in range(1, 13):
+            bookings = sum(1 for u in selected for s in u["stays"]
+                           if s["first"].month == m and "blokada" not in s["portal"].lower())
+            nights = stats[m]["nights"]
+            available = calendar.monthrange(YEAR, m)[1] * len(selected) - stats[m]["owner"]
+            result[m] = {
+                "suma": stats[m]["revenue"],
+                "avg": stats[m]["revenue"] / nights if nights else 0.0,
+                "ob": round(100 * nights / available, 2) if available else 0.0,
+                "bookings": bookings,
+            }
+        return result
     if len(selected) == 1:
         sheet = selected[0]["info"]["monthly"]
         for m in range(1, 13):
@@ -527,7 +546,7 @@ def calendar_metrics(units, year, month):
     bookings = 0
     for u in units:
         # Liczba rezerwacji: wiersz «LS» pod SUMA w arkuszu; bez niego liczymy pobyty z dni.
-        sheet_row = u["info"].get("monthly_ym", {}).get((year, month))
+        sheet_row = None if u["info"].get("limited") else u["info"].get("monthly_ym", {}).get((year, month))
         month_days = [d for d in u["cal_days"] + u["days"]
                       if d["date"].year == year and d["date"].month == month]
         owner += sum(1 for d in month_days if d["kind"] == "owner")
@@ -1020,7 +1039,7 @@ def show_history_from(units, start):
             if d["kind"] == "booked" and key in revenue:
                 revenue[key] += d["price"]
         # Gdy arkusz ma wiersz SUMA dla miesiąca, przychód bierzemy z niego.
-        sheet_sums = u["info"].get("monthly_ym", {})
+        sheet_sums = {} if u["info"].get("limited") else u["info"].get("monthly_ym", {})
         for k in months:
             if k in sheet_sums:
                 revenue[k] = sheet_sums[k]["suma"]
@@ -1099,6 +1118,7 @@ def show_panel():
             return
         info, days = load_unit(grid, c, short_title(sheet_name))
         days = [d for d in days if in_range(d["date"])]
+        info["limited"] = min_d is not None or max_d is not None
         extra = EXTRA_HISTORY.get(sheet_name)
         if history_from and extra:
             hgrid = load_extra_sheet(extra["spreadsheet_id"], extra["sheet"])
@@ -1113,6 +1133,7 @@ def show_panel():
             hist_days = (load_history(grid, c, history_from)
                          if history_from else [])
         cal_days = [d for d in load_history(grid, c, CAL_START) if in_range(d["date"])]
+        hist_days = [d for d in hist_days if in_range(d["date"])]
         if not show_hist:
             hist_days = []
         units_data.append({"info": info, "days": days, "stays": build_stays(days),
@@ -1154,6 +1175,9 @@ def show_panel():
 
     old_hist = old_history(selected)
     old_years = history_years(address)
+    if is_limited(selected):
+        # Dane z arkusza historii za 2026 obejmują cały rok, więc przy limicie ich nie pokazujemy.
+        old_years = [y for y in old_years if y < 2026]
     has_old = show_hist and any(old_hist[y] for y in old_years)
     show_calendar = choice != ALL_LABEL
     month = None  # wybrany miesiąc z kalendarza; w trybie Razem brak podświetlenia
