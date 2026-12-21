@@ -1194,14 +1194,16 @@ def show_panel():
         labels.append(f"🗓️ {cal_title}")
     if show_year_tabs:
         labels += [f"📅 Przychód najem brutto {YEAR}", f"📈 Statystyka {YEAR}"]
+    else:
+        labels += ["📅 Przychód najem brutto 2026", "📈 Statystyka 2026"]
     if has_old:
         labels.append(f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else ""))
     if history_from and show_hist:
         labels.append(f"📈 Statystyka {history_from.year} od {history_from:%d.%m.%Y}")
     tabs = iter(st.tabs(labels))
     tab_cal = next(tabs) if show_calendar else None
-    tab_month = next(tabs) if show_year_tabs else None
-    tab_stats = next(tabs) if show_year_tabs else None
+    tab_month = next(tabs)
+    tab_stats = next(tabs)
     tab_old = next(tabs) if has_old else None
     tab_hist = next(tabs) if history_from and show_hist else None
 
@@ -1329,6 +1331,32 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
         with tab_stats:
             render_extended_stats(selected, show_per_unit=(choice == ALL_LABEL))
 
+    else:
+        # Właściciel z max_date: przychód i statystyka za 2026 z tych samych miesięcznych danych co historia.
+        rev2026 = old_hist.get(2026, {})
+        with tab_month:
+            if not rev2026:
+                st.info("Brak danych za 2026 rok.")
+            else:
+                cols = dict(rev2026)
+                if len(cols) > 1:
+                    cols[ALL_LABEL] = [sum(v[i] for v in rev2026.values()) for i in range(12)]
+                df26 = pd.DataFrame(cols, index=[f"{MONTHS_PL[i]} 2026" for i in range(12)])
+                df26.index.name = "Miesiąc"
+                st.dataframe(df26.style.format(fmt_money), use_container_width=True)
+                st.caption(f"Dane do {max_d:%d.%m.%Y} włącznie.")
+        with tab_stats:
+            if not rev2026:
+                st.info("Brak danych za 2026 rok.")
+            else:
+                total = [sum(v[i] for v in rev2026.values()) for i in range(12)]
+                best = max(range(12), key=lambda i: total[i])
+                k1, k2, k3 = st.columns(3)
+                k1.metric("Przychód 2026", fmt_money(sum(total)))
+                k2.metric("Najlepszy miesiąc", MONTHS_PL[best])
+                k3.metric("Przychód w tym miesiącu", fmt_money(total[best]))
+                st.bar_chart(pd.Series(total, index=MONTHS_PL, name="Dochód"))
+                st.caption(f"Dane do {max_d:%d.%m.%Y} włącznie.")
     if has_old:
         with tab_old:
             show_old_history(old_hist, old_years)
