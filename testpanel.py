@@ -661,8 +661,8 @@ def render_calendar(days, year, month):
 .cal-price {font-size:11px; font-weight:700; margin-top:2px; white-space:nowrap;}
 .cal-day {font-weight:700;}
 .cal-lbl {font-size:10px; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-.cal-cell.today {outline:2px solid #1c2430; outline-offset:1px;}
-.cal-legend {display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11px; color:#4b5563; margin-top:8px;}
+.cal-cell.today {outline:2px solid #2f6fed; outline-offset:1px;}
+.cal-legend {display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11px; color:inherit; opacity:0.75; margin-top:8px;}
 .cal-dot {display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px;}
 </style>
 """,
@@ -676,7 +676,7 @@ def render_calendar(days, year, month):
         ("#1f9d61", "Przelew"),
         (OWNER_COLOR, "Właściciel"),
         (OTHER_PORTAL_COLOR, "Inne"),
-        ("#f3f5f8", "Wolne"),
+        ("rgba(128,128,128,0.25)", "Wolne"),
     ]
     items = "".join(
         f'<span><i class="cal-dot" style="background:{c}"></i>{t}</span>' for c, t in legend
@@ -1245,7 +1245,7 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
         )
         bars = base.mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
         labels = (base.transform_filter(alt.datum.Dochód > 0)
-                  .mark_text(dy=-8, fontSize=11, color="#1c2430")
+                  .mark_text(dy=-8, fontSize=11, color="#8b93a5")
                   .encode(text=alt.Text("Dochód:Q", format=",.0f")))
         st.altair_chart((bars + labels).properties(height=320), use_container_width=True)
         if choice == ALL_LABEL:
