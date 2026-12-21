@@ -780,6 +780,11 @@ def parse_address(data):
     }
 
 
+def parse_limit(text):
+    """Data graniczna z secrets (min_date / max_date, format RRRR-MM-DD) albo None."""
+    return datetime.date.fromisoformat(str(text)) if text else None
+
+
 def load_owners():
     """Jeden login = jeden lub wiele adresów.
     Jeden adres: units / history_from bezpośrednio przy loginie.
@@ -793,6 +798,8 @@ def load_owners():
         else:
             addresses = {str(login): parse_address(data)}
         owners[login_key(login)] = {
+            "min_date": parse_limit(data.get("min_date")),
+            "max_date": parse_limit(data.get("max_date")),
             "password": str(data["password"]),
             "addresses": addresses,
             "group": data.get("group"),  # opcjonalnie: logowania tego samego właściciela
@@ -905,6 +912,8 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
                     if other is not entry and other.get("group") == entry["group"]:
                         addresses.update(other["addresses"])
             st.session_state["owner_addresses"] = addresses
+            st.session_state["owner_min_date"] = entry["min_date"]
+            st.session_state["owner_max_date"] = entry["max_date"]
             st.rerun()
         else:
             st.error("Nieprawidłowy login lub hasło")
@@ -1067,6 +1076,12 @@ def show_panel():
         st.rerun()
 
     addresses = st.session_state["owner_addresses"]
+    min_d = st.session_state.get("owner_min_date")
+    max_d = st.session_state.get("owner_max_date")
+
+    def in_range(day):
+        return (min_d is None or day >= min_d) and (max_d is None or day <= max_d)
+    show_hist = min_d is None  # właściciel z min_date widzi tylko przyszłe dni, bez historii
     if len(addresses) > 1:
         address = st.selectbox("Adres", options=list(addresses), key="owner_address")
     else:
@@ -1083,6 +1098,7 @@ def show_panel():
             st.error(f"Nie znaleziono apartamentu «{short_title(sheet_name)}» w arkuszu Doby.")
             return
         info, days = load_unit(grid, c, short_title(sheet_name))
+        days = [d for d in days if in_range(d["date"])]
         extra = EXTRA_HISTORY.get(sheet_name)
         if history_from and extra:
             hgrid = load_extra_sheet(extra["spreadsheet_id"], extra["sheet"])
@@ -1096,7 +1112,9 @@ def show_panel():
         else:
             hist_days = (load_history(grid, c, history_from)
                          if history_from else [])
-        cal_days = load_history(grid, c, CAL_START)
+        cal_days = [d for d in load_history(grid, c, CAL_START) if in_range(d["date"])]
+        if not show_hist:
+            hist_days = []
         units_data.append({"info": info, "days": days, "stays": build_stays(days),
                            "hist_days": hist_days, "cal_days": cal_days})
 
@@ -1136,7 +1154,7 @@ def show_panel():
 
     old_hist = old_history(selected)
     old_years = history_years(address)
-    has_old = any(old_hist[y] for y in old_years)
+    has_old = show_hist and any(old_hist[y] for y in old_years)
     show_calendar = choice != ALL_LABEL
     month = None  # wybrany miesiąc z kalendarza; w trybie Razem brak podświetlenia
     labels = []
@@ -1145,14 +1163,14 @@ def show_panel():
     labels += [f"📅 Przychód najem brutto {YEAR}", f"📈 Statystyka {YEAR}"]
     if has_old:
         labels.append(f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else ""))
-    if history_from:
+    if history_from and show_hist:
         labels.append(f"📈 Statystyka {history_from.year} od {history_from:%d.%m.%Y}")
     tabs = iter(st.tabs(labels))
     tab_cal = next(tabs) if show_calendar else None
     tab_month = next(tabs)
     tab_stats = next(tabs)
     tab_old = next(tabs) if has_old else None
-    tab_hist = next(tabs) if history_from else None
+    tab_hist = next(tabs) if history_from and show_hist else None
 
     if show_calendar:
         with tab_cal:
@@ -1281,7 +1299,7 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
         with tab_old:
             show_old_history(old_hist, old_years)
 
-    if history_from:
+    if history_from and show_hist:
         with tab_hist:
             show_history_from(selected, history_from)
 
