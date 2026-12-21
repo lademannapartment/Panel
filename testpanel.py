@@ -824,12 +824,11 @@ def check_login():
 """,
         unsafe_allow_html=True,
     )
-    _, mid, _ = st.columns([1, 2, 1])
+    _, mid, _ = st.columns([1, 3, 1])
     with mid:
         st.markdown('<div class="login-title">🏠 Panel właściciela</div>', unsafe_allow_html=True)
         st.markdown(
-            '<div class="login-hint">Login to adres obiektu, np. <b>Sempołowska 12/5</b>.<br>'
-            'Hasło otrzymali Państwo od administratora.</div>',
+            '<div class="login-hint">Login to adres obiektu</div>',
             unsafe_allow_html=True,
         )
         with st.form("login"):
