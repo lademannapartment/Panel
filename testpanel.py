@@ -1400,22 +1400,22 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
 
     if show_rev26:
         with tab_rev:
-            rows = []
-            first_col = "Miesiąc" if len(selected) == 1 else "Apartament"
+            per_unit = []
             for u in selected:
                 dec = [d for d in u["cal_days"]
                        if d["date"].year == 2026 and d["date"].month == 12
                        and d["kind"] == "booked" and "blokada" not in d["portal"].lower()]
-                label = "Grudzień 2026" if len(selected) == 1 else u["info"]["title"]
-                rows.append({first_col: label, "Noce": len(dec),
-                             "Dochód": sum(d["price"] for d in dec)})
-            if len(rows) > 1:
-                rows.append({first_col: "Razem", "Noce": sum(r["Noce"] for r in rows),
-                             "Dochód": sum(r["Dochód"] for r in rows)})
-            rev_df = pd.DataFrame(rows)
-            disp = rev_df.copy()
-            disp["Dochód"] = disp["Dochód"].map(fmt_money)
-            render_html_table(disp, highlight_last=len(rows) > 1)
+                per_unit.append((" ".join(u["info"]["title"].split()[:2]),
+                                 len(dec), sum(d["price"] for d in dec)))
+            # Tabela: wiersze = Noce / Dochód, kolumny = apartamenty (+ Razem)
+            table = {"Grudzień 2026": ["Noce", "Dochód"]}
+            for short, nights, revenue in per_unit:
+                table[short] = [nights, fmt_money(revenue)]
+            if len(per_unit) > 1:
+                table["Razem"] = [sum(n for _, n, _ in per_unit),
+                                  fmt_money(sum(r for _, _, r in per_unit))]
+            disp = pd.DataFrame(table)
+            render_html_table(disp)
             st.caption(f"Grudzień 2026, dane od {min_d:%d.%m.%Y}"
                        + (f" do {max_d:%d.%m.%Y}" if max_d else "") + " włącznie.")
 
