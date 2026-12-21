@@ -818,7 +818,23 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
     radial-gradient(700px 400px at 110% 110%, rgba(168,85,247,.22), transparent 60%),
     #0b1220;
 }
-.login-title {text-align:center; font-size:2.2rem; font-weight:800; letter-spacing:-0.02em; margin:0.5rem 0 0.2rem;}
+.block-container {max-width:100% !important; padding:1.5rem 2.5rem !important;}
+.login-hero {
+  min-height:86vh; border-radius:20px; padding:44px; display:flex; flex-direction:column;
+  justify-content:space-between; color:#e5e7eb;
+  background:
+    radial-gradient(600px 420px at 20% 0%, rgba(56,189,248,.28), transparent 60%),
+    radial-gradient(520px 380px at 100% 100%, rgba(168,85,247,.25), transparent 60%),
+    linear-gradient(160deg,#1e293b,#0b1220);
+  border:1px solid rgba(255,255,255,.08);
+}
+.hero-badge {display:inline-block; align-self:flex-start; font-size:12px; letter-spacing:.12em; font-weight:600;
+  padding:6px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06);}
+.hero-title {font-size:2.6rem; font-weight:800; line-height:1.1; letter-spacing:-0.02em; margin:24px 0 14px;}
+.hero-sub {font-size:1.05rem; opacity:.75; line-height:1.5; max-width:520px;}
+.hero-list {margin-top:24px; font-size:1rem; line-height:2;}
+.hero-foot {font-size:12px; opacity:.7; border:1px solid rgba(255,255,255,.2); border-radius:10px; padding:6px 12px; align-self:flex-start;}
+.login-title {font-size:2.2rem; font-weight:800; letter-spacing:-0.02em; margin:0.5rem 0 0.2rem;}
 .login-hint {text-align:center; font-size:0.9rem; opacity:0.65; margin-bottom:1rem; line-height:1.4;}
 [data-testid="stForm"] {
   background:rgba(255,255,255,.04);
@@ -846,8 +862,22 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
 """,
         unsafe_allow_html=True,
     )
-    _, mid, _ = st.columns([1, 3, 1])
-    with mid:
+    left, right = st.columns([1.1, 1], gap="large")
+    with left:
+        st.markdown(
+            '<div class="login-hero">'
+            '<div><span class="hero-badge">PORTAL WŁAŚCICIELA</span>'
+            '<div class="hero-title">Przejrzyste rozliczenia i raporty dla właścicieli.</div>'
+            '<div class="hero-sub">Zarządzaj swoimi nieruchomościami, monitoruj rezerwacje '
+            'i kontroluj finanse w jednym miejscu.</div>'
+            '<div class="hero-list">✓ Automatyczne raporty finansowe<br>'
+            '✓ Podgląd rezerwacji w czasie rzeczywistym<br>'
+            '✓ Szybkie wypłaty i pełna przejrzystość</div></div>'
+            '<span class="hero-foot">OverFlow Property Management • Gdańsk</span>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+    with right:
         st.markdown('<div class="login-title">🏠 Panel właściciela</div>', unsafe_allow_html=True)
         st.markdown(
             '<div class="login-hint">Login to adres obiektu</div>',
@@ -874,7 +904,7 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
             st.session_state["owner_addresses"] = addresses
             st.rerun()
         else:
-            with mid:
+            with right:
                 st.error("Nieprawidłowy login lub hasło")
     st.markdown('<div class="of-brand">OverFlow</div>', unsafe_allow_html=True)
     return False
