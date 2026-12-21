@@ -971,7 +971,8 @@ def show_matrix(values, heading, cutoff=None):
         st.caption(f"* Grudzień: dane do {cutoff:%d.%m.%Y} włącznie.")
     room_cols = [c for c in df.columns if c != ALL_LABEL]
     year_totals = df.loc["Razem za rok", room_cols]
-    best_room = year_totals.idxmax() if year_totals.max() > 0 else None
+    # Najlepszy pokój tylko przy kilku apartamentach; przy jednym mieszkaniu nie pokazujemy
+    best_room = year_totals.idxmax() if len(room_cols) > 1 and year_totals.max() > 0 else None
 
     def highlight(frame):
         styles = pd.DataFrame("", index=frame.index, columns=frame.columns)
