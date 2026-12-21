@@ -950,10 +950,14 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
     return False
 
 
-def build_matrix(values):
-    """values: {nazwa pokoju: [12 kwot]} -> miesiące w wierszach, kolumna Razem, wiersz łączny."""
+def build_matrix(values, cutoff=None):
+    """values: {nazwa pokoju: [12 kwot]} -> miesiące w wierszach, kolumna Razem, wiersz łączny.
+    cutoff: data graniczna (np. 20.12.2026) — przy grudniu dopisujemy, do kiedy są dane."""
     short = {" ".join(name.split()[:2]): vals for name, vals in values.items()}
-    df = pd.DataFrame(short, index=MONTHS_PL)
+    index = list(MONTHS_PL)
+    if cutoff is not None:
+        index[11] = f"{MONTHS_PL[11]} (dane do {cutoff:%d.%m})"
+    df = pd.DataFrame(short, index=index)
     df.index.name = "Miesiąc"
     if len(values) > 1:
         df[ALL_LABEL] = df.sum(axis=1)
@@ -961,8 +965,8 @@ def build_matrix(values):
     return df
 
 
-def show_matrix(values, heading):
-    df = build_matrix(values)
+def show_matrix(values, heading, cutoff=None):
+    df = build_matrix(values, cutoff)
     room_cols = [c for c in df.columns if c != ALL_LABEL]
     year_totals = df.loc["Razem za rok", room_cols]
     best_room = year_totals.idxmax() if year_totals.max() > 0 else None
@@ -1007,9 +1011,10 @@ def history_years(login):
 
 
 def show_old_history(history, years=OLD_YEARS):
+    cutoff = st.session_state.get("owner_max_date")  # właściciel z max_date: grudzień tylko do tej daty
     for year in sorted(years, reverse=True):
         if history[year]:
-            show_matrix(history[year], f"Przychód {year}")
+            show_matrix(history[year], f"Przychód {year}", cutoff if year == 2026 else None)
 
     rows = [
         {"Miesiąc": MONTHS_PL[m], "Rok": str(year),
