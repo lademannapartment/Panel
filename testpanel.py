@@ -825,7 +825,9 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
   background:rgba(128,128,128,.06); border:1px solid rgba(128,128,128,.25) !important; border-radius:16px;
   box-shadow:0 20px 60px rgba(0,0,0,.12); padding:36px 32px;
 }
-.login-head {text-align:center;}
+.login-head {text-align:center; width:100%;}
+.login-head svg {display:block; margin:0 auto;}
+.login-head h1, .login-head p {display:block; width:100%; text-align:center; margin-left:auto; margin-right:auto;}
 .login-head h1 {font-size:1.9rem; font-weight:800; color:inherit; margin:10px 0 6px; letter-spacing:-0.01em;}
 .login-head p {color:inherit; opacity:0.7; font-size:0.95rem; margin:0 0 22px;}
 [data-testid="stForm"] label, [data-testid="stForm"] label p {font-weight:500;}
