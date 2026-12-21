@@ -813,22 +813,20 @@ def check_login():
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
 html, body, [class*="css"] {font-family:'Inter', sans-serif;}
 .stApp {
-  background:
-    radial-gradient(700px 420px at 50% 35%, rgba(37,99,235,.16), transparent 70%),
-    #0b0f14;
+  background: radial-gradient(700px 420px at 50% 35%, rgba(37,99,235,.10), transparent 70%);
 }
 .block-container {max-width:520px !important; padding-top:3rem !important;}
 [data-testid="stForm"] {
-  background:#111620; border:1px solid #1f2633 !important; border-radius:16px;
-  box-shadow:0 30px 80px rgba(0,0,0,.5); padding:36px 32px;
+  background:rgba(128,128,128,.06); border:1px solid rgba(128,128,128,.25) !important; border-radius:16px;
+  box-shadow:0 20px 60px rgba(0,0,0,.12); padding:36px 32px;
 }
 .login-head {text-align:center;}
-.login-head h1 {font-size:1.9rem; font-weight:800; color:#f9fafb; margin:10px 0 6px; letter-spacing:-0.01em;}
-.login-head p {color:#8b93a5; font-size:0.95rem; margin:0 0 22px;}
-[data-testid="stForm"] label, [data-testid="stForm"] label p {color:#d1d5db !important; font-weight:500;}
+.login-head h1 {font-size:1.9rem; font-weight:800; color:inherit; margin:10px 0 6px; letter-spacing:-0.01em;}
+.login-head p {color:inherit; opacity:0.7; font-size:0.95rem; margin:0 0 22px;}
+[data-testid="stForm"] label, [data-testid="stForm"] label p {font-weight:500;}
 [data-testid="stForm"] input {
-  background:#161b26 !important; border:1px solid #2a3142 !important;
-  color:#e5e7eb !important; border-radius:10px !important;
+  background:rgba(128,128,128,.10) !important; border:1px solid rgba(128,128,128,.3) !important;
+  border-radius:10px !important;
 }
 [data-testid="stForm"] input:focus {border-color:#2563eb !important; box-shadow:0 0 0 1px #2563eb !important;}
 [data-testid="stForm"] button[kind="secondaryFormSubmit"], [data-testid="stForm"] button[kind="primaryFormSubmit"],
@@ -844,7 +842,7 @@ html, body, [class*="css"] {font-family:'Inter', sans-serif;}
   background-size:300% auto; -webkit-background-clip:text; background-clip:text;
   color:transparent; animation:of-shimmer 4s linear infinite;
 }
-.of-copy {color:#6b7280; font-size:12px; margin-top:4px;}
+.of-copy {color:inherit; opacity:0.6; font-size:12px; margin-top:4px;}
 @keyframes of-shimmer { to { background-position:300% center; } }
 @media (max-width: 640px) {
   .block-container {padding-top:1.5rem !important; padding-left:0.75rem !important; padding-right:0.75rem !important;}
