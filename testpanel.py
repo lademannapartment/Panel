@@ -1225,7 +1225,7 @@ def show_panel():
                     return f"W tym miesiącu mniej niż poprzednio o {amount}."
                 return "W tym miesiącu tyle samo co poprzednio."
 
-            cm1.caption(f"{other_name}: {fmt_money(other['suma'])} · {sign}{fmt_money(abs(diff))}")
+            cm1.caption(f"{other_name}: {fmt_money(other['suma'])}")
             cm1.caption(more_less(diff, fmt_money(abs(diff))))
             b_diff = now["bookings"] - other["bookings"]
             cm2.caption(f"{other_name}: {other['bookings']} · {b_diff:+d}")
