@@ -1213,16 +1213,17 @@ def show_panel():
         cmp_choice = st.radio("Porównaj z", list(cmp_options), horizontal=True,
                               key="cmp_choice", label_visibility="collapsed")
         other_ym = cmp_options[cmp_choice]
-        delta_text = bookings_delta = None
+        cm1.metric(f"Dochód — {MONTHS_PL[today.month - 1]} {today.year}", fmt_money(now["suma"]))
+        cm2.metric("Rezerwacje w tym miesiącu", now["bookings"])
         if in_cal_range(other_ym):
+            # Pod każdą cyfrą: wartość z wybranego miesiąca i różnica do niego.
             other = calendar_metrics(selected, *other_ym)
+            other_name = MONTHS_PL[other_ym[1] - 1]
             diff = now["suma"] - other["suma"]
             sign = "+" if diff >= 0 else "−"
-            delta_text = f"{sign}{fmt_money(abs(diff))} vs {MONTHS_PL[other_ym[1] - 1]}"
-            bookings_delta = f"{now['bookings'] - other['bookings']:+d} vs {MONTHS_PL[other_ym[1] - 1]}"
-        cm1.metric(f"Dochód — {MONTHS_PL[today.month - 1]} {today.year}",
-                   fmt_money(now["suma"]), delta=delta_text)
-        cm2.metric("Rezerwacje w tym miesiącu", now["bookings"], delta=bookings_delta)
+            cm1.caption(f"{other_name}: {fmt_money(other['suma'])} · {sign}{fmt_money(abs(diff))}")
+            b_diff = now["bookings"] - other["bookings"]
+            cm2.caption(f"{other_name}: {other['bookings']} · {b_diff:+d}")
 
         # Słupki: poprzedni, bieżący i następny miesiąc (tylko te w zakresie kalendarza).
         bars = []
