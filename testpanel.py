@@ -1218,16 +1218,18 @@ def show_panel():
             other_name = MONTHS_PL[other_ym[1] - 1]
             diff = now["suma"] - other["suma"]
             sign = "+" if diff >= 0 else "−"
-            def more_less(value):
+            def more_less(value, amount):
                 if value > 0:
-                    return "W tym miesiącu więcej niż poprzednio."
-                return "W tym miesiącu mniej niż poprzednio." if value < 0 else "W tym miesiącu tyle samo co poprzednio."
+                    return f"W tym miesiącu więcej niż poprzednio o {amount}."
+                if value < 0:
+                    return f"W tym miesiącu mniej niż poprzednio o {amount}."
+                return "W tym miesiącu tyle samo co poprzednio."
 
             cm1.caption(f"{other_name}: {fmt_money(other['suma'])} · {sign}{fmt_money(abs(diff))}")
-            cm1.caption(more_less(diff))
+            cm1.caption(more_less(diff, fmt_money(abs(diff))))
             b_diff = now["bookings"] - other["bookings"]
             cm2.caption(f"{other_name}: {other['bookings']} · {b_diff:+d}")
-            cm2.caption(more_less(b_diff))
+            cm2.caption(more_less(b_diff, f"{abs(b_diff)} rez."))
 
         # Słupki: poprzedni, bieżący i następny miesiąc (tylko te w zakresie kalendarza).
         bars = []
