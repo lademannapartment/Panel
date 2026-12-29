@@ -1133,7 +1133,8 @@ def show_panel():
     # Właściciel z min_date w grudniu 2026: zakładka z przychodem za grudzień od tej daty
     show_rev26 = min_d is not None and min_d.year == 2026 and min_d.month == 12
     if len(addresses) > 1:
-        address = st.selectbox("Adres", options=list(addresses), key="owner_address")
+        address = st.selectbox("Adres", options=list(addresses), key="owner_address",
+                               label_visibility="collapsed")
     else:
         address = next(iter(addresses))
 
@@ -1179,14 +1180,15 @@ def show_panel():
         options.append(ALL_LABEL)
     # Domyślnie wszystkie pokoje (Razem), gdy właściciel ma więcej niż jedno mieszkanie.
     default_index = options.index(ALL_LABEL) if ALL_LABEL in options else 0
-    choice = st.selectbox("Mieszkanie", options=options, index=default_index)
+    choice = st.selectbox("Mieszkanie", options=options, index=default_index,
+                          label_visibility="collapsed")
     selected = units_data if choice == ALL_LABEL else [
         u for u in units_data if u["info"]["title"] == choice
     ]
     days = [d for u in selected for d in u["days"]]
     stays = [s for u in selected for s in u["stays"]]
 
-    st.title(f"📊 {choice}")
+    st.markdown(f"#### 📊 {choice}")
     st.caption(f"Rezerwacje {YEAR} (stan na {datetime.date.today().strftime('%d.%m.%Y')})"
                f" · Dane z {fetched_at:%H:%M}")
 
