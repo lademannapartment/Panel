@@ -1231,6 +1231,10 @@ def show_panel():
             cm2.caption(f"{other_name}: {other['bookings']} · {b_diff:+d}")
             cm2.caption(more_less(b_diff, f"{abs(b_diff)} rez."))
 
+        # Suma za cały rok: ta sama wartość, co w zakładce miesięcznej.
+        year_suma = sum(monthly_summary(selected, days)[m]["suma"] for m in range(1, 13))
+        st.markdown(f"**Razem za {YEAR}: {fmt_money(year_suma)}**")
+
         # Słupki: poprzedni, bieżący i następny miesiąc (tylko te w zakresie kalendarza).
         bars = []
         for bar_ym in (shift_ym(ym, -1), ym):
