@@ -1213,16 +1213,16 @@ def show_panel():
         cmp_choice = st.radio("Porównaj z", list(cmp_options), horizontal=True,
                               key="cmp_choice", label_visibility="collapsed")
         other_ym = cmp_options[cmp_choice]
-        delta_text = None
+        delta_text = bookings_delta = None
         if in_cal_range(other_ym):
             other = calendar_metrics(selected, *other_ym)
             diff = now["suma"] - other["suma"]
-            if other["suma"]:
-                delta_text = (f"{100 * diff / other['suma']:+.1f}% vs "
-                              f"{MONTHS_PL[other_ym[1] - 1]}")
+            sign = "+" if diff >= 0 else "−"
+            delta_text = f"{sign}{fmt_money(abs(diff))} vs {MONTHS_PL[other_ym[1] - 1]}"
+            bookings_delta = f"{now['bookings'] - other['bookings']:+d} vs {MONTHS_PL[other_ym[1] - 1]}"
         cm1.metric(f"Dochód — {MONTHS_PL[today.month - 1]} {today.year}",
                    fmt_money(now["suma"]), delta=delta_text)
-        cm2.metric("Rezerwacje w tym miesiącu", now["bookings"])
+        cm2.metric("Rezerwacje w tym miesiącu", now["bookings"], delta=bookings_delta)
 
         # Słupki: poprzedni, bieżący i następny miesiąc (tylko te w zakresie kalendarza).
         bars = []
