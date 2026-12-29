@@ -1207,7 +1207,8 @@ def show_panel():
     today = datetime.date.today()
     if CAL_START <= today < datetime.date(YEAR + 1, 1, 1):
         now = calendar_metrics(selected, today.year, today.month)
-        cm1, cm2 = st.columns(2)
+        card = st.container(border=True)
+        cm1, cm2 = card.columns(2)
         ym = (today.year, today.month)
         other_ym = shift_ym(ym, -1)  # porównujemy tylko z poprzednim miesiącem
         cm1.metric(f"Dochód — {MONTHS_PL[today.month - 1]} {today.year}", fmt_money(now["suma"]))
@@ -1261,15 +1262,19 @@ def show_panel():
         top_old = old_history(selected)
         year_options = [YEAR] + sorted((y for y in OLD_YEARS if y in history_years(address)),
                                        reverse=True)
-        year_pick = st.radio("Rok", year_options, horizontal=True, key="year_pick",
-                             label_visibility="collapsed")
+        if hasattr(st, "pills"):
+            year_pick = st.pills("Rok", year_options, default=YEAR, key="year_pick",
+                                 format_func=str, label_visibility="collapsed") or YEAR
+        else:
+            year_pick = st.radio("Rok", year_options, horizontal=True, key="year_pick",
+                                 label_visibility="collapsed")
         if year_pick == YEAR:
             # Tak samo jak w zakładce miesięcznej.
             year_total = sum(monthly_summary(selected, days)[m]["suma"] for m in range(1, 13))
         else:
             # Lata z historii: te same wartości, co w tabeli historii.
             year_total = sum(sum(values) for values in top_old[year_pick].values())
-        st.markdown(f"**Razem za {year_pick}: {fmt_money(year_total)}**")
+        st.metric(f"Razem za {year_pick}", fmt_money(year_total))
 
     info_table = pd.DataFrame([
         {
