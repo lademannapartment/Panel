@@ -1218,18 +1218,19 @@ def show_panel():
             other_name = MONTHS_PL[other_ym[1] - 1]
             diff = now["suma"] - other["suma"]
             sign = "+" if diff >= 0 else "−"
-            def more_less(value, amount):
+            def arrow(value, text):
+                # Zielona strzałka w górę, czerwona w dół, szary znak równości.
                 if value > 0:
-                    return f"W tym miesiącu więcej niż poprzednio o {amount}."
+                    return f":green[▲ {text}]"
                 if value < 0:
-                    return f"W tym miesiącu mniej niż poprzednio o {amount}."
-                return "W tym miesiącu tyle samo co poprzednio."
+                    return f":red[▼ {text}]"
+                return "＝ bez zmian"
 
-            cm1.caption(f"{other_name}: {fmt_money(other['suma'])}")
-            cm1.caption(more_less(diff, fmt_money(abs(diff))))
+            cm1.caption(f"{other_name}: {fmt_money(other['suma'])} · "
+                        f"{arrow(diff, fmt_money(abs(diff)))}")
             b_diff = now["bookings"] - other["bookings"]
-            cm2.caption(f"{other_name}: {other['bookings']} · {b_diff:+d}")
-            cm2.caption(more_less(b_diff, f"{abs(b_diff)} rez."))
+            cm2.caption(f"{other_name}: {other['bookings']} · "
+                        f"{arrow(b_diff, f'{abs(b_diff)} rez.')}")
 
         # Suma za rok: wybór roku (bieżący i lata z historii dla tego adresu).
         top_old = old_history(selected)
@@ -1253,15 +1254,21 @@ def show_panel():
                 bars.append({"Miesiąc": f"{MONTHS_PL[bar_ym[1] - 1]} {bar_ym[0]}",
                              "Dochód": m_sum["suma"], "bieżący": bar_ym == ym})
         if len(bars) > 1:
-            bar_chart = (alt.Chart(pd.DataFrame(bars))
-                         .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
-                         .encode(x=alt.X("Miesiąc:N", sort=None, axis=alt.Axis(labelAngle=0, title=None)),
-                                 y=alt.Y("Dochód:Q", axis=None),
-                                 color=alt.condition(alt.datum["bieżący"], alt.value("#2f6fed"),
-                                                     alt.value("#c9d7f7")),
-                                 tooltip=["Miesiąc", alt.Tooltip("Dochód:Q", format=",.2f")])
-                         .properties(height=140))
-            st.altair_chart(bar_chart, use_container_width=True)
+            for b in bars:
+                b["Etykieta"] = f"{b['Dochód']:,.0f} zł".replace(",", " ")
+            bar_df = pd.DataFrame(bars)
+            base = alt.Chart(bar_df).encode(
+                x=alt.X("Miesiąc:N", sort=None, axis=alt.Axis(labelAngle=0, title=None)),
+                y=alt.Y("Dochód:Q", axis=None, scale=alt.Scale(domainMin=0)),
+            )
+            bar_layer = base.mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4).encode(
+                color=alt.condition(alt.datum["bieżący"], alt.value("#2f6fed"),
+                                     alt.value("#c9d7f7")),
+                tooltip=["Miesiąc", "Etykieta"])
+            label_layer = base.mark_text(dy=-8, fontWeight="bold", color="#e5e7eb").encode(
+                text="Etykieta:N")
+            st.altair_chart((bar_layer + label_layer).properties(height=160),
+                            use_container_width=True)
 
     info_table = pd.DataFrame([
         {
