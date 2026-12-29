@@ -1209,10 +1209,7 @@ def show_panel():
         now = calendar_metrics(selected, today.year, today.month)
         cm1, cm2 = st.columns(2)
         ym = (today.year, today.month)
-        cmp_options = {"Poprzedni miesiąc": shift_ym(ym, -1), "Następny miesiąc": shift_ym(ym, 1)}
-        cmp_choice = st.radio("Porównaj z", list(cmp_options), horizontal=True,
-                              key="cmp_choice", label_visibility="collapsed")
-        other_ym = cmp_options[cmp_choice]
+        other_ym = shift_ym(ym, -1)  # porównujemy tylko z poprzednim miesiącem
         cm1.metric(f"Dochód — {MONTHS_PL[today.month - 1]} {today.year}", fmt_money(now["suma"]))
         cm2.metric("Rezerwacje w tym miesiącu", now["bookings"])
         if in_cal_range(other_ym):
@@ -1221,13 +1218,20 @@ def show_panel():
             other_name = MONTHS_PL[other_ym[1] - 1]
             diff = now["suma"] - other["suma"]
             sign = "+" if diff >= 0 else "−"
+            def more_less(value):
+                if value > 0:
+                    return "W tym miesiącu więcej niż poprzednio."
+                return "W tym miesiącu mniej niż poprzednio." if value < 0 else "W tym miesiącu tyle samo co poprzednio."
+
             cm1.caption(f"{other_name}: {fmt_money(other['suma'])} · {sign}{fmt_money(abs(diff))}")
+            cm1.caption(more_less(diff))
             b_diff = now["bookings"] - other["bookings"]
             cm2.caption(f"{other_name}: {other['bookings']} · {b_diff:+d}")
+            cm2.caption(more_less(b_diff))
 
         # Słupki: poprzedni, bieżący i następny miesiąc (tylko te w zakresie kalendarza).
         bars = []
-        for bar_ym in (shift_ym(ym, -1), ym, shift_ym(ym, 1)):
+        for bar_ym in (shift_ym(ym, -1), ym):
             if in_cal_range(bar_ym):
                 m_sum = now if bar_ym == ym else calendar_metrics(selected, *bar_ym)
                 bars.append({"Miesiąc": f"{MONTHS_PL[bar_ym[1] - 1]} {bar_ym[0]}",
