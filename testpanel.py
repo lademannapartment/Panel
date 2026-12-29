@@ -1350,14 +1350,6 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-cal_prev) button p {
             k3, k4 = st.columns(2)
             k3.metric("Obłożenie", f"{m_sum['ob']:.2f}%")
             k4.metric("Średnia cena za noc", fmt_money(m_sum["avg"]) if m_sum["suma"] else "—")
-            prev_ym = shift_ym((cal_year, month), -1)
-            if in_cal_range(prev_ym):
-                # Obłożenie poprzedniego miesiąca i różnica w punktach procentowych.
-                prev_ob = calendar_metrics(selected, *prev_ym)["ob"]
-                d_ob = m_sum["ob"] - prev_ob
-                sign = "+" if d_ob >= 0 else "−"
-                k3.caption(f"{MONTHS_PL[prev_ym[1] - 1]}: {prev_ob:.1f}% · "
-                           f"{sign}{abs(d_ob):.1f} p.p.".replace(".", ","))
             cal_days = [d for u in selected for d in u["cal_days"] + u["days"]]
             render_calendar(cal_days, cal_year, month)
 
