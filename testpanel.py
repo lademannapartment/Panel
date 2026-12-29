@@ -1137,6 +1137,10 @@ def show_panel():
     else:
         address = next(iter(addresses))
 
+    if st.button("🔄 Odśwież dane", key="refresh_data"):
+        # Сбрасываем кеш всех загрузок, чтобы подтянуть актуальный лист.
+        st.cache_data.clear()
+
     with st.spinner("Pobieranie danych..."):
         grid, fetched_at = load_grid()
 
