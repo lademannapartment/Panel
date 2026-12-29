@@ -1232,19 +1232,6 @@ def show_panel():
             cm2.caption(f"{other_name}: {other['bookings']} · "
                         f"{arrow(b_diff, f'{abs(b_diff)} rez.')}")
 
-        # Suma za rok: wybór roku (bieżący i lata z historii dla tego adresu).
-        top_old = old_history(selected)
-        year_options = [YEAR] + sorted((y for y in OLD_YEARS if y in history_years(address)),
-                                       reverse=True)
-        year_pick = st.radio("Rok", year_options, horizontal=True, key="year_pick",
-                             label_visibility="collapsed")
-        if year_pick == YEAR:
-            # Tak samo jak w zakładce miesięcznej.
-            year_total = sum(monthly_summary(selected, days)[m]["suma"] for m in range(1, 13))
-        else:
-            # Lata z historii: te same wartości, co w tabeli historii.
-            year_total = sum(sum(values) for values in top_old[year_pick].values())
-        st.markdown(f"**Razem za {year_pick}: {fmt_money(year_total)}**")
 
         # Słupki: poprzedni, bieżący i następny miesiąc (tylko te w zakresie kalendarza).
         bars = []
@@ -1269,6 +1256,20 @@ def show_panel():
                 text="Etykieta:N")
             st.altair_chart((bar_layer + label_layer).properties(height=160),
                             use_container_width=True)
+
+        # Suma za rok: wybór roku (bieżący i lata z historii dla tego adresu).
+        top_old = old_history(selected)
+        year_options = [YEAR] + sorted((y for y in OLD_YEARS if y in history_years(address)),
+                                       reverse=True)
+        year_pick = st.radio("Rok", year_options, horizontal=True, key="year_pick",
+                             label_visibility="collapsed")
+        if year_pick == YEAR:
+            # Tak samo jak w zakładce miesięcznej.
+            year_total = sum(monthly_summary(selected, days)[m]["suma"] for m in range(1, 13))
+        else:
+            # Lata z historii: te same wartości, co w tabeli historii.
+            year_total = sum(sum(values) for values in top_old[year_pick].values())
+        st.markdown(f"**Razem za {year_pick}: {fmt_money(year_total)}**")
 
     info_table = pd.DataFrame([
         {
