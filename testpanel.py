@@ -538,6 +538,17 @@ def monthly_summary(selected, days):
     return result
 
 
+def shift_ym(ym, delta):
+    """Przesuwa (rok, miesiąc) o delta miesięcy."""
+    index = ym[0] * 12 + (ym[1] - 1) + delta
+    return index // 12, index % 12 + 1
+
+
+def in_cal_range(ym):
+    """Czy miesiąc mieści się w zakresie, dla którego są dane (od CAL_START do końca YEAR)."""
+    return CAL_START <= datetime.date(ym[0], ym[1], 1) < datetime.date(YEAR + 1, 1, 1)
+
+
 def shift_cal_month(delta, months=None):
     """Przesuwa wybrany miesiąc kalendarza o delta (-1 wstecz, +1 do przodu)."""
     months = months or CAL_MONTHS
@@ -1197,8 +1208,39 @@ def show_panel():
     if CAL_START <= today < datetime.date(YEAR + 1, 1, 1):
         now = calendar_metrics(selected, today.year, today.month)
         cm1, cm2 = st.columns(2)
-        cm1.metric(f"Dochód — {MONTHS_PL[today.month - 1]} {today.year}", fmt_money(now["suma"]))
+        ym = (today.year, today.month)
+        cmp_options = {"Poprzedni miesiąc": shift_ym(ym, -1), "Następny miesiąc": shift_ym(ym, 1)}
+        cmp_choice = st.radio("Porównaj z", list(cmp_options), horizontal=True,
+                              key="cmp_choice", label_visibility="collapsed")
+        other_ym = cmp_options[cmp_choice]
+        delta_text = None
+        if in_cal_range(other_ym):
+            other = calendar_metrics(selected, *other_ym)
+            diff = now["suma"] - other["suma"]
+            if other["suma"]:
+                delta_text = (f"{100 * diff / other['suma']:+.1f}% vs "
+                              f"{MONTHS_PL[other_ym[1] - 1]}")
+        cm1.metric(f"Dochód — {MONTHS_PL[today.month - 1]} {today.year}",
+                   fmt_money(now["suma"]), delta=delta_text)
         cm2.metric("Rezerwacje w tym miesiącu", now["bookings"])
+
+        # Słupki: poprzedni, bieżący i następny miesiąc (tylko te w zakresie kalendarza).
+        bars = []
+        for bar_ym in (shift_ym(ym, -1), ym, shift_ym(ym, 1)):
+            if in_cal_range(bar_ym):
+                m_sum = now if bar_ym == ym else calendar_metrics(selected, *bar_ym)
+                bars.append({"Miesiąc": f"{MONTHS_PL[bar_ym[1] - 1]} {bar_ym[0]}",
+                             "Dochód": m_sum["suma"], "bieżący": bar_ym == ym})
+        if len(bars) > 1:
+            bar_chart = (alt.Chart(pd.DataFrame(bars))
+                         .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+                         .encode(x=alt.X("Miesiąc:N", sort=None, axis=alt.Axis(labelAngle=0, title=None)),
+                                 y=alt.Y("Dochód:Q", axis=None),
+                                 color=alt.condition(alt.datum["bieżący"], alt.value("#2f6fed"),
+                                                     alt.value("#c9d7f7")),
+                                 tooltip=["Miesiąc", alt.Tooltip("Dochód:Q", format=",.2f")])
+                         .properties(height=140))
+            st.altair_chart(bar_chart, use_container_width=True)
 
     info_table = pd.DataFrame([
         {
