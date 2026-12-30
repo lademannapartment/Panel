@@ -1305,8 +1305,10 @@ def show_panel():
                  else f"Kalendarz {cal_months[0][0]}–{cal_months[-1][0]}")
     month = None  # wybrany miesiąc z kalendarza; w trybie Razem brak podświetlenia
     labels = []
-    # Historia otwiera się jako pierwsza zakładka (domyślnie widoczna).
-    if has_old:
+    # Historia otwiera się jako pierwsza zakładka, dopóki trwa rok z historii (do 2026);
+    # od roku YEAR domyślnie widoczna jest statystyka bieżącego roku.
+    history_first = has_old and datetime.date.today().year in OLD_YEARS
+    if history_first:
         labels.append(f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else ""))
     if show_rev26:
         labels.append("📅 Przychód najem brutto 2026")  # pierwsza zakładka dla ograniczonych od grudnia
@@ -1316,14 +1318,17 @@ def show_panel():
         labels += [f"📅 Przychód najem brutto {YEAR}", f"📈 Statystyka {YEAR}"]
     else:
         labels += ["📅 Przychód najem brutto 2026", "📈 Statystyka 2026"]
+    if has_old and not history_first:
+        labels.append(f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else ""))
     if history_from and show_hist:
         labels.append(f"📈 Statystyka {history_from.year} od {history_from:%d.%m.%Y}")
     tabs = iter(st.tabs(labels))
-    tab_old = next(tabs) if has_old else None
+    tab_old = next(tabs) if history_first else None
     tab_rev = next(tabs) if show_rev26 else None
     tab_cal = next(tabs) if show_calendar else None
     tab_month = next(tabs)
     tab_stats = next(tabs)
+    tab_old = next(tabs) if has_old and not history_first else tab_old
     tab_hist = next(tabs) if history_from and show_hist else None
 
     if show_calendar:
