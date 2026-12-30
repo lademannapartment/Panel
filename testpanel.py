@@ -1215,7 +1215,7 @@ def show_panel():
     stays = [s for u in selected for s in u["stays"]]
 
     st.markdown(f"#### 📊 {choice}")
-    st.caption(f"Rezerwacje {YEAR} (stan na {today_pl().strftime('%d.%m.%Y')})"
+    st.caption(f"Rezerwacje (stan na {today_pl().strftime('%d.%m.%Y')})"
                f" · Dane z {fetched_at:%H:%M}")
 
     # Bieżący miesiąc: przychód i rezerwacje wybranych mieszkań od razu po wejściu.
