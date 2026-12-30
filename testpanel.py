@@ -5,6 +5,7 @@ import html
 import json
 import re
 import unicodedata
+from zoneinfo import ZoneInfo
 
 import altair as alt
 import gspread
@@ -229,7 +230,8 @@ def load_grid():
         creds_dict, scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
     client = gspread.authorize(creds)
     worksheet = client.open_by_key(SPREADSHEET_ID).worksheet(SHEET_NAME)
-    return worksheet.get_all_values(), datetime.datetime.now()
+    # Serwer działa w UTC, pokazujemy czas polski.
+    return worksheet.get_all_values(), datetime.datetime.now(ZoneInfo("Europe/Warsaw")).replace(tzinfo=None)
 
 
 @st.cache_data(ttl=3600)
@@ -656,7 +658,7 @@ def render_html_table(df, highlight_last=False, best_cells=frozenset(), strong_c
 def render_calendar(days, year, month):
     agg = aggregate_by_date(days)
     first_weekday, n_days = calendar.monthrange(year, month)
-    today = datetime.date.today()
+    today = today_pl()
 
     cells = [f'<div class="cal-head">{w}</div>' for w in WEEKDAYS_PL]
     cells += ['<div></div>'] * first_weekday
@@ -809,6 +811,11 @@ def render_extended_stats(selected, show_per_unit):
 
 
 # ===== Вход =====
+def today_pl():
+    """Dzisiejsza data w Warszawie (serwer działa w UTC)."""
+    return datetime.datetime.now(ZoneInfo("Europe/Warsaw")).date()
+
+
 def login_key(text):
     """Login bez wielkości liter, spacji, znaków i polskich ogonków: «Pańska 9/4» = «panska94»."""
     text = str(text).casefold().replace("ł", "l")
@@ -1208,11 +1215,11 @@ def show_panel():
     stays = [s for u in selected for s in u["stays"]]
 
     st.markdown(f"#### 📊 {choice}")
-    st.caption(f"Rezerwacje {YEAR} (stan na {datetime.date.today().strftime('%d.%m.%Y')})"
+    st.caption(f"Rezerwacje {YEAR} (stan na {today_pl().strftime('%d.%m.%Y')})"
                f" · Dane z {fetched_at:%H:%M}")
 
     # Bieżący miesiąc: przychód i rezerwacje wybranych mieszkań od razu po wejściu.
-    today = datetime.date.today()
+    today = today_pl()
     if CAL_START <= today < datetime.date(YEAR + 1, 1, 1):
         now = calendar_metrics(selected, today.year, today.month)
         card = st.container(border=True)
@@ -1271,7 +1278,7 @@ def show_panel():
         year_options = [YEAR] + sorted((y for y in OLD_YEARS if y in history_years(address)),
                                        reverse=True)
         # Domyślnie bieżący rok (jeśli jest w wyborze), a nie rok planowania YEAR.
-        today_year = datetime.date.today().year
+        today_year = today_pl().year
         default_year = today_year if today_year in year_options else YEAR
         if hasattr(st, "pills"):
             year_pick = st.pills("Rok", year_options, default=default_year, key="year_pick",
@@ -1311,7 +1318,7 @@ def show_panel():
                  else f"Kalendarz {cal_months[0][0]}–{cal_months[-1][0]}")
     month = None  # wybrany miesiąc z kalendarza; w trybie Razem brak podświetlenia
     # Kolejność zakładek: do 2026 pierwsza Historia; od 2027 pierwsza Przychód bieżącego roku.
-    history_first = has_old and datetime.date.today().year in OLD_YEARS
+    history_first = has_old and today_pl().year in OLD_YEARS
     year_first = not history_first and show_year_tabs
     old_label = f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else "")
     spec = []  # (klucz, etykieta) w kolejności wyświetlania
@@ -1342,7 +1349,7 @@ def show_panel():
 
     if show_calendar:
         with tab_cal:
-            today_ym = (datetime.date.today().year, datetime.date.today().month)
+            today_ym = (today_pl().year, today_pl().month)
             if "cal_ym" not in st.session_state:
                 st.session_state["cal_ym"] = today_ym if today_ym in cal_months else cal_months[0]
             current = cal_months.index(st.session_state["cal_ym"])
