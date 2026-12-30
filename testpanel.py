@@ -1283,12 +1283,12 @@ def show_panel():
             "Apartament": u["info"]["title"],
             "Zameldowanie": u["info"]["check_in"] or "—",
             "Wymeldowanie": u["info"]["check_out"] or "—",
-            "Booking": u["info"]["link"] or None,
+            "Booking Link": u["info"]["link"] or None,
         }
         for u in selected
     ])
     st.dataframe(info_table, hide_index=True, use_container_width=True,
-                 column_config={"Booking": st.column_config.LinkColumn("Booking", display_text="Otwórz")})
+                 column_config={"Booking Link": st.column_config.LinkColumn("Booking Link", display_text="Otwórz link")})
 
     old_hist = old_history(selected)
     old_years = history_years(address)
