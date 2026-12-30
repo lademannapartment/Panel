@@ -1304,32 +1304,35 @@ def show_panel():
     cal_title = (f"Kalendarz {cal_months[0][0]}" if cal_months[0][0] == cal_months[-1][0]
                  else f"Kalendarz {cal_months[0][0]}–{cal_months[-1][0]}")
     month = None  # wybrany miesiąc z kalendarza; w trybie Razem brak podświetlenia
-    labels = []
-    # Historia otwiera się jako pierwsza zakładka, dopóki trwa rok z historii (do 2026);
-    # od roku YEAR domyślnie widoczna jest statystyka bieżącego roku.
+    # Kolejność zakładek: do 2026 pierwsza Historia; od 2027 pierwsza Przychód bieżącego roku.
     history_first = has_old and datetime.date.today().year in OLD_YEARS
+    year_first = not history_first and show_year_tabs
+    old_label = f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else "")
+    spec = []  # (klucz, etykieta) w kolejności wyświetlania
     if history_first:
-        labels.append(f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else ""))
+        spec.append(("old", old_label))
+    if year_first:
+        spec += [("month", f"📅 Przychód najem brutto {YEAR}"), ("stats", f"📈 Statystyka {YEAR}")]
     if show_rev26:
-        labels.append("📅 Przychód najem brutto 2026")  # pierwsza zakładka dla ograniczonych od grudnia
+        spec.append(("rev", "📅 Przychód najem brutto 2026"))  # dla ograniczonych od grudnia
     if show_calendar:
-        labels.append(f"🗓️ {cal_title}")
-    if show_year_tabs:
-        labels += [f"📅 Przychód najem brutto {YEAR}", f"📈 Statystyka {YEAR}"]
-    else:
-        labels += ["📅 Przychód najem brutto 2026", "📈 Statystyka 2026"]
+        spec.append(("cal", f"🗓️ {cal_title}"))
+    if not year_first:
+        if show_year_tabs:
+            spec += [("month", f"📅 Przychód najem brutto {YEAR}"), ("stats", f"📈 Statystyka {YEAR}")]
+        else:
+            spec += [("month", "📅 Przychód najem brutto 2026"), ("stats", "📈 Statystyka 2026")]
     if has_old and not history_first:
-        labels.append(f"🕰️ Historia {old_years[0]}" + (f"–{old_years[-1]}" if len(old_years) > 1 else ""))
+        spec.append(("old", old_label))
     if history_from and show_hist:
-        labels.append(f"📈 Statystyka {history_from.year} od {history_from:%d.%m.%Y}")
-    tabs = iter(st.tabs(labels))
-    tab_old = next(tabs) if history_first else None
-    tab_rev = next(tabs) if show_rev26 else None
-    tab_cal = next(tabs) if show_calendar else None
-    tab_month = next(tabs)
-    tab_stats = next(tabs)
-    tab_old = next(tabs) if has_old and not history_first else tab_old
-    tab_hist = next(tabs) if history_from and show_hist else None
+        spec.append(("hist", f"📈 Statystyka {history_from.year} od {history_from:%d.%m.%Y}"))
+    tab_objs = dict(zip([k for k, _ in spec], st.tabs([v for _, v in spec])))
+    tab_old = tab_objs.get("old")
+    tab_rev = tab_objs.get("rev")
+    tab_cal = tab_objs.get("cal")
+    tab_month = tab_objs["month"]
+    tab_stats = tab_objs["stats"]
+    tab_hist = tab_objs.get("hist")
 
     if show_calendar:
         with tab_cal:
