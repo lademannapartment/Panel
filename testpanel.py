@@ -363,6 +363,8 @@ def load_unit(grid, c, title):
         "cleaning": cell(grid, 0, c + OFF_INFO),
         "check_out": cell(grid, 1, c + OFF_INFO),
         "check_in": cell(grid, 2, c + OFF_INFO),
+        # Link do Booking z wiersza „Link:” w arkuszu (wiersz 5).
+        "link": cell(grid, 4, c + OFF_INFO).strip(),
     }
     # Итоги месяца из самой таблицы: строка «SUMA» (доход), «Ob» (занятость),
     # следующая строка «ŚREDNIA» (средняя цена за ночь) и количество броней.
@@ -1281,10 +1283,12 @@ def show_panel():
             "Apartament": u["info"]["title"],
             "Zameldowanie": u["info"]["check_in"] or "—",
             "Wymeldowanie": u["info"]["check_out"] or "—",
+            "Booking": u["info"]["link"] or None,
         }
         for u in selected
     ])
-    st.dataframe(info_table, hide_index=True, use_container_width=True)
+    st.dataframe(info_table, hide_index=True, use_container_width=True,
+                 column_config={"Booking": st.column_config.LinkColumn("Booking", display_text="Otwórz")})
 
     old_hist = old_history(selected)
     old_years = history_years(address)
