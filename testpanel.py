@@ -1130,6 +1130,12 @@ def show_history_from(units, start):
                + "Zielony wiersz to suma od daty. Pomarańczowa komórka w kolumnie Razem to najlepszy miesiąc.")
 
 
+def _fragment(**kwargs):
+    # Фрагмент перерисовывает только панель по таймеру (нужен Streamlit 1.37+).
+    return st.fragment(**kwargs) if hasattr(st, "fragment") else (lambda f: f)
+
+
+@_fragment(run_every=60)  # кеш данных живёт 5 мин; проверяем раз в минуту
 def show_panel():
     st.sidebar.title("Panel właściciela")
     if st.sidebar.button("Wyloguj się"):
