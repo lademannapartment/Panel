@@ -5,6 +5,7 @@ import html
 import json
 import re
 import unicodedata
+from zoneinfo import ZoneInfo
 
 import altair as alt
 import gspread
@@ -229,7 +230,8 @@ def load_grid():
         creds_dict, scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
     client = gspread.authorize(creds)
     worksheet = client.open_by_key(SPREADSHEET_ID).worksheet(SHEET_NAME)
-    return worksheet.get_all_values(), datetime.datetime.now()
+    # Serwer działa w UTC, pokazujemy czas polski.
+    return worksheet.get_all_values(), datetime.datetime.now(ZoneInfo("Europe/Warsaw")).replace(tzinfo=None)
 
 
 @st.cache_data(ttl=3600)
