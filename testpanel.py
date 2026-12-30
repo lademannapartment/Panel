@@ -1264,11 +1264,15 @@ def show_panel():
         top_old = old_history(selected)
         year_options = [YEAR] + sorted((y for y in OLD_YEARS if y in history_years(address)),
                                        reverse=True)
+        # Domyślnie bieżący rok (jeśli jest w wyborze), a nie rok planowania YEAR.
+        today_year = datetime.date.today().year
+        default_year = today_year if today_year in year_options else YEAR
         if hasattr(st, "pills"):
-            year_pick = st.pills("Rok", year_options, default=YEAR, key="year_pick",
-                                 format_func=str, label_visibility="collapsed") or YEAR
+            year_pick = st.pills("Rok", year_options, default=default_year, key="year_pick",
+                                 format_func=str, label_visibility="collapsed") or default_year
         else:
-            year_pick = st.radio("Rok", year_options, horizontal=True, key="year_pick",
+            year_pick = st.radio("Rok", year_options, index=year_options.index(default_year),
+                                 horizontal=True, key="year_pick",
                                  label_visibility="collapsed")
         if year_pick == YEAR:
             # Tak samo jak w zakładce miesięcznej.
